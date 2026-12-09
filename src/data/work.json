@@ -1,0 +1,23 @@
+[
+  {
+    "kind": "Website",
+    "title": "Penn Dental Clinic",
+    "summary": "A clear, calm site that tells patients about the clinic and how to visit.",
+    "href": "https://penn.co.kr",
+    "action": "Visit"
+  },
+  {
+    "kind": "Hackathon",
+    "title": "LIBIAM",
+    "summary": "A personalized book generator. A short survey shapes a book for each reader.",
+    "href": "https://youtu.be/37keG2QP0l8",
+    "action": "Demo"
+  },
+  {
+    "kind": "USC",
+    "title": "MyGIBuddy",
+    "summary": "A gut-health monitoring device my team built for our senior project.",
+    "href": "https://youtu.be/jUU6_MSpdso",
+    "action": "Demo"
+  }
+]

@@ -1,0 +1,76 @@
+{
+  "name": "Michael Koo",
+  "tagline": "Software engineer at Amazon. I write about building systems that stay simple as they grow.",
+  "description": "Michael Koo is a software engineer at Amazon. Essays and notes on building systems that stay simple as they grow.",
+  "url": "https://michaelkoo.dev",
+  "theme": {
+    "day": "espresso",
+    "night": "concrete",
+    "nightFrom": "19:36",
+    "dayFrom": "05:36"
+  },
+  "hero": {
+    "graph": {
+      "spacing": 40,
+      "spacingNarrow": 30,
+      "maxNodes": 170,
+      "neighbors": 3,
+      "reach": 2.6
+    },
+    "timing": {
+      "stepBudget": 3400,
+      "stepMin": 16,
+      "stepMax": 60,
+      "trace": 700,
+      "hold": 4400,
+      "fade": 900,
+      "settleFlash": 600,
+      "treeIn": 400,
+      "edgeIn": 500,
+      "dim": 500,
+      "pathIn": 450,
+      "pulse": 1100
+    },
+    "lines": {
+      "edgeDay": 0.085,
+      "edgeNight": 0.08,
+      "treeGlowDay": 0.55,
+      "treeGlowNight": 0.12,
+      "treeLineDay": 0.54,
+      "treeLineNight": 0.46,
+      "treeGlowWidth": 5,
+      "treeLineWidth": 1.4,
+      "pathGlowWidth": 8,
+      "pathLineWidth": 2.2,
+      "treeDimTo": 0.35
+    },
+    "endpoints": {
+      "radius": 5.5,
+      "pulseGrow": 6,
+      "ringTravel": 26,
+      "bloom": 20
+    }
+  },
+  "links": {
+    "github": "https://github.com/GoKooma",
+    "linkedin": "https://linkedin.com/in/gokooma"
+  },
+  "contact": {
+    "formspreeId": "xqknokyy"
+  },
+  "newsletter": {
+    "enabled": false,
+    "action": "",
+    "blurb": "New essays and notes, about once a month."
+  },
+  "comments": {
+    "enabled": false,
+    "repo": "",
+    "repoId": "",
+    "category": "",
+    "categoryId": ""
+  },
+  "analytics": {
+    "gtagId": "G-V3LSX882Z9"
+  }
+}

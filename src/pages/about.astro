@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro'
+import Room from '../components/Room.astro'
+import Closing from '../components/Closing.astro'
+import { settings } from '../lib/settings'
+---
+
+<Base title="About" description={`About ${settings.name}.`} current="about">
+  <section class="wall intro">
+    <h1>About</h1>
+    <p>{settings.tagline}</p>
+  </section>
+
+  <Room label="Days" id="days">
+    <p class="statement">
+      I start the day with a latte and end it, when I can, with a few rallies on a tennis court. <span
+        >Evenings are for walks with my wife Elisha and our dog Churri, and the Palos Verdes coast
+        is where I go when I need quiet.</span
+      >
+    </p>
+  </Room>
+
+  <Room label="Before" id="before">
+    <p class="statement">
+      I played cello from second grade through high school and fenced as a teenager. <span
+        >I still mean to go back to both.</span
+      >
+    </p>
+  </Room>
+
+  <Room label="Work" id="work">
+    <p class="statement">
+      I'm a software engineer at Amazon. <span
+        >I studied at USC, where my senior project was a gut-health monitoring device. Here I write
+        about building systems that stay simple as they grow.</span
+      >
+    </p>
+    <a class="more" href="/#work">Selected work</a>
+  </Room>
+
+  <Closing slot="closing" />
+</Base>

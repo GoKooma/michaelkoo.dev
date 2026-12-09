@@ -1,0 +1,87 @@
+---
+import Base from '../layouts/Base.astro'
+import Room from '../components/Room.astro'
+import { settings } from '../lib/settings'
+
+const action = `https://formspree.io/f/${settings.contact.formspreeId}`
+---
+
+<Base title="Contact" description={`Send ${settings.name} a message.`} current="contact">
+  <section class="wall intro">
+    <h1>Say hello.</h1>
+    <p>
+      A question about something I wrote, a project, or just hello. I read everything and reply when
+      I can.
+    </p>
+  </section>
+
+  <Room label="Message" id="message">
+    <form class="contact" action={action} method="post" data-contact>
+      <label class="field">
+        Your email
+        <input type="email" name="email" autocomplete="email" required />
+      </label>
+      <label class="field">
+        Message
+        <textarea name="message" required></textarea>
+      </label>
+      <input
+        type="text"
+        name="_gotcha"
+        tabindex="-1"
+        autocomplete="off"
+        class="visually-hidden"
+        aria-hidden="true"
+      />
+      <button class="btn" type="submit">Send message</button>
+      <p class="form-status" role="status" hidden></p>
+    </form>
+  </Room>
+
+  <Room label="Elsewhere" id="elsewhere">
+    <ul class="links elsewhere">
+      <li><a href={settings.links.github} target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href={settings.links.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
+      <li><a href="/rss.xml">RSS</a></li>
+    </ul>
+  </Room>
+</Base>
+
+<script>
+  /* Sends through Formspree without leaving the page. Without JavaScript the form posts normally. */
+  const form = document.querySelector<HTMLFormElement>('[data-contact]')
+  form?.addEventListener('submit', async e => {
+    e.preventDefault()
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!
+    const status = form.querySelector<HTMLElement>('.form-status')!
+    button.disabled = true
+    button.textContent = 'Sending'
+    try {
+      const res = await fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { Accept: 'application/json' },
+      })
+      if (!res.ok) throw new Error(String(res.status))
+      form.querySelectorAll('.field, button').forEach(el => ((el as HTMLElement).hidden = true))
+      status.textContent =
+        'Thank you. Your message is on its way, and I will reply to the email you gave.'
+    } catch {
+      button.disabled = false
+      button.textContent = 'Send message'
+      status.textContent = 'The message did not go through. Please try again in a moment.'
+    }
+    status.hidden = false
+  })
+</script>
+
+<style>
+  .contact {
+    display: grid;
+    gap: 1.4rem;
+    max-width: 36rem;
+  }
+  .elsewhere {
+    grid-column: auto;
+  }
+</style>

@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro'
+---
+
+<Base title="Not found" noindex>
+  <section class="wall lost">
+    <p class="kicker">404</p>
+    <h1>This room is empty.</h1>
+    <p class="dek">The page may have moved, or the link has a typo.</p>
+    <a class="more" href="/">Back to the entrance</a>
+  </section>
+</Base>
+
+<style>
+  .lost {
+    padding-block: clamp(4rem, 16vh, 10rem);
+    row-gap: 1rem;
+  }
+  .lost > * {
+    grid-column: 4 / -1;
+  }
+  h1 {
+    font-weight: 300;
+    font-size: clamp(2.4rem, 5.2vw, 4.6rem);
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+  }
+  .dek {
+    color: var(--muted);
+    font-size: clamp(1.05rem, 1.3vw, 1.2rem);
+  }
+  @media (max-width: 860px) {
+    .lost > * {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

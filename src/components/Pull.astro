@@ -1,0 +1,23 @@
+---
+/** A pull quote, at most one per essay. `quiet` is the part set in muted. */
+interface Props {
+  quiet?: string
+}
+const { quiet } = Astro.props
+---
+
+<blockquote class="pull"><slot />{quiet && <span> {quiet}</span>}</blockquote>
+
+<style>
+  .pull {
+    font-weight: 400;
+    font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+    line-height: 1.45;
+    color: var(--ink);
+    padding-block: 0.6em;
+    text-wrap: balance;
+  }
+  .pull span {
+    color: var(--muted);
+  }
+</style>

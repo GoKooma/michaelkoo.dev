@@ -1,0 +1,82 @@
+---
+title: What a checkout page taught me about idempotency
+description: Retries, duplicate orders, and the keys that stop a double-click from charging a customer twice.
+date: 2026-11-24
+kind: essay
+draft: true
+---
+
+import Sequence from '../../components/diagrams/Sequence.astro'
+
+The bug report said a customer was charged twice for one order. The logs agreed: two `POST /orders` requests, 900 milliseconds apart, same cart, same card. Nothing was broken in the usual sense. The browser retried, and our handler did exactly what it was told, twice.
+
+This is the most common way a correct system does the wrong thing. Every layer between a click and a database is allowed to retry, and most of them do.
+
+## Every layer retries
+
+A request can fail after the server has done the work. The charge succeeds, the response is lost on the way back, and the client sees a timeout. From the client's side, retrying is the only reasonable move. From the server's side, the second request looks exactly like a new order.<Ref n={1} />
+
+<Sidenote n={1}>Stripe made the `Idempotency-Key` header familiar; the IETF HTTP API working group has a draft that standardises it.</Sidenote>
+
+<Figure wide caption="The response is lost, the browser retries with the same key, and the API returns the stored result instead of charging again.">
+  <Sequence
+    label="Sequence: the browser posts an order with key k7f2, the API charges the payment provider, the response is lost, the browser retries with the same key, and the API returns the stored result without charging again."
+    actors={['Browser', 'Orders API', 'Payments']}
+    shortActors={['Browser', 'API', 'Payments']}
+    steps={[
+      { from: 0, to: 1, label: 'POST /orders · Idempotency-Key: k7f2', short: 'POST · key k7f2' },
+      { from: 1, to: 2, label: 'charge · key k7f2', short: 'charge · k7f2', mark: 'open', markAt: 1 },
+      { from: 2, to: 1, label: 'charged' },
+      { from: 1, to: 0, label: '201 Created · lost on the way back', short: '201 · lost', kind: 'lost' },
+      { from: 0, to: 1, label: 'retry · same key k7f2', short: 'retry · same key', kind: 'accent', mark: 'filled', markAt: 1 },
+      { from: 1, to: 0, label: 'stored 201 · no second charge', short: 'stored 201', kind: 'accent' },
+    ]}
+  />
+</Figure>
+
+## One key per intent
+
+The fix is to make the client name its intent. When the payment form renders, it mints a key for this attempt to pay. Every retry of that attempt sends the same key. The server stores the first result under the key and returns it for any repeat.
+
+```ts title="orders.ts"
+export async function createOrder(req: Request) {
+  const key = req.headers.get('Idempotency-Key')
+  if (!key) return json({ error: 'Idempotency-Key required' }, 400)
+
+  // Claim the key atomically: only one request can win.
+  const claimed = await db.idempotency.insertIfAbsent({
+    key,
+    status: 'in_progress',
+    requestHash: hash(await req.clone().text()),
+  })
+  if (!claimed) return replay(key, req)
+
+  const order = await payments.charge(cart, { idempotencyKey: key })
+  await db.idempotency.complete(key, { status: 201, body: order })
+  return json(order, 201)
+}
+```
+
+Two details matter more than the lookup itself. The claim has to be atomic, through a unique constraint or a conditional write, or two concurrent requests both see "no key" and both charge. And the key goes down to the payment provider too, so the protection holds even if our own record is lost.<Ref n={2} />
+
+<Sidenote n={2}>`replay()` answers 409 while the first request is still running, and 422 if the same key arrives with a different body.</Sidenote>
+
+### Where the key comes from
+
+| Source                    | Good at               | Watch out for                       |
+| ------------------------- | --------------------- | ----------------------------------- |
+| Client UUID per attempt   | Retries of one click  | A second tab makes a second key     |
+| Hash of the request body  | Accidental duplicates | Two real, identical orders collide  |
+| Server token on page load | Double submits        | One extra round trip                |
+
+We chose a client UUID minted when the form renders, with a 24-hour expiry on stored keys. That covers every retry we actually saw without blocking a customer who really does buy the same thing twice.
+
+<Pull quiet="It's a promise about an intent, and someone has to name the intent.">Idempotency isn't a property of an endpoint.</Pull>
+
+## What I'd do again
+
+- Require the key on every state-changing endpoint, not only payments.
+- Store the response, not just a flag, so a replay is byte-for-byte the same.
+- Test it by dropping the connection after the write, not by sending two requests in a row.
+
+The double charge was refunded in an hour. The key took a day to add, and it has quietly absorbed thousands of retries since.

@@ -1,0 +1,403 @@
+---
+/**
+ * A post page. Essays open on their own arrival screen, then the contents column sits beside
+ * the prose. Notes skip the arrival. See DESIGN.md › Post pages.
+ */
+import type { MarkdownHeading } from 'astro'
+import Base from './Base.astro'
+import PostEnd from '../components/PostEnd.astro'
+import { formatDate, isoDate, kindLabel, readingMinutes, type Post } from '../lib/writing'
+
+interface Props {
+  post: Post
+  headings: MarkdownHeading[]
+  previous?: Post
+  next?: Post
+}
+const { post, headings, previous, next } = Astro.props
+const { title, description, date, updated, kind, draft } = post.data
+const essay = kind === 'essay'
+const minutes = readingMinutes(post.body)
+const meta = `${formatDate(date)} · ${minutes} min read`
+const contents = headings.filter(h => h.depth === 2 || h.depth === 3)
+const firstSection = contents[0]?.slug
+---
+
+<Base
+  title={title}
+  description={description}
+  current="writing"
+  type="article"
+  published={date}
+  noindex={draft}
+>
+  <div class="slit" aria-hidden="true" slot="fixed"><i></i></div>
+
+  <article
+    class:list={['wall', 'post', { 'is-note': !essay, 'is-essay': essay }]}
+    aria-labelledby="post-title"
+  >
+    <aside class="toc" aria-label={essay ? 'Contents' : 'About this note'}>
+      {
+        essay && contents.length > 0 && (
+          <>
+            <h2>Contents</h2>
+            <ol>
+              {contents.map(h => (
+                <li class:list={{ sub: h.depth === 3 }}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </>
+        )
+      }
+      <p class="meta toc-meta">
+        <time datetime={isoDate(date)}>{kindLabel(kind)} · {formatDate(date)}</time><br />{minutes} min
+        read
+      </p>
+    </aside>
+
+    <header class="post-head">
+      <span class="kicker">{kindLabel(kind)}{draft && ' · Draft'}</span>
+      <h1 id="post-title">{title}</h1>
+      {essay && description && <p class="dek">{description}</p>}
+      <p class="meta meta-row"><time datetime={isoDate(date)}>{meta}</time></p>
+      {
+        essay && (
+          <div class="foot">
+            <time class="meta" datetime={isoDate(date)}>
+              {meta}
+            </time>
+            {firstSection && (
+              <a class="descend" href={`#${firstSection}`}>
+                Begin <i aria-hidden="true" />
+              </a>
+            )}
+          </div>
+        )
+      }
+      {updated && <p class="meta">Updated {formatDate(updated)}</p>}
+    </header>
+
+    <div class="prose">
+      <slot />
+    </div>
+
+    <PostEnd previous={previous} next={next} />
+  </article>
+</Base>
+
+<script>
+  import '../scripts/post'
+</script>
+
+<style is:global>
+  /* ---------- reading progress: a slit of light down the left edge ---------- */
+  .slit {
+    position: fixed;
+    z-index: 5;
+    top: 0;
+    bottom: 0;
+    left: max(8px, calc(var(--margin) / 2 - 1px));
+    width: 1px;
+    background: var(--line);
+    pointer-events: none;
+  }
+  .slit i {
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform-origin: top;
+    transform: scaleY(var(--p, 0));
+  }
+
+  /* ---------- head ---------- */
+  .post {
+    padding-bottom: 3rem;
+  }
+  .post-head {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+    padding-block: clamp(3rem, 9vh, 6rem) clamp(2.4rem, 6vh, 4rem);
+  }
+  .post h1 {
+    font-weight: 300;
+    font-size: clamp(2rem, 3.6vw, 3.2rem);
+    line-height: 1.12;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+    max-width: 22em;
+  }
+  .post.is-note h1 {
+    font-weight: 400;
+    font-size: clamp(1.6rem, 2.6vw, 2.3rem);
+  }
+  .dek {
+    color: var(--muted);
+    font-size: clamp(1.08rem, 1.4vw, 1.25rem);
+    max-width: 40ch;
+  }
+  .post-head .foot {
+    display: none;
+  }
+
+  /* ---------- contents ---------- */
+  .toc {
+    display: none;
+  }
+  .toc h2 {
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+  .toc ol {
+    list-style: none;
+    display: grid;
+    gap: 0.55rem;
+    border-left: 1px solid var(--line);
+  }
+  .toc a {
+    display: block;
+    padding-left: 1rem;
+    margin-left: -1px;
+    border-left: 1px solid transparent;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--faint);
+    transition:
+      color 0.4s,
+      border-color 0.4s;
+  }
+  .toc .sub a {
+    padding-left: 1.8rem;
+    font-size: 0.86rem;
+  }
+  .toc a:hover {
+    color: var(--ink);
+  }
+  .toc a.on {
+    color: var(--ink);
+    border-color: var(--accent);
+  }
+
+  /* ---------- prose ---------- */
+  .prose {
+    font-size: 1.0625rem;
+    line-height: 1.8;
+    max-width: 68ch;
+    padding-bottom: 2rem;
+  }
+  .prose > * + * {
+    margin-top: 1.35em;
+  }
+  .prose > p:first-child::first-line {
+    font-weight: 500;
+  }
+  .prose h2 {
+    font-weight: 400;
+    font-size: 1.55rem;
+    line-height: 1.3;
+    margin-top: 2.6em;
+    scroll-margin-top: 2rem;
+  }
+  .prose h3 {
+    font-weight: 500;
+    font-size: 1.1rem;
+    line-height: 1.4;
+    margin-top: 2em;
+    scroll-margin-top: 2rem;
+  }
+  .prose a {
+    border-bottom: 1px solid var(--line);
+    transition: border-color 0.4s;
+  }
+  .prose a:hover {
+    border-color: var(--ink);
+  }
+  .prose ul,
+  .prose ol {
+    padding-left: 1.2em;
+  }
+  .prose li + li {
+    margin-top: 0.5em;
+  }
+  .prose li::marker {
+    color: var(--faint);
+  }
+  .prose hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin-block: 2.4em;
+  }
+  .prose :not(pre) > code {
+    font-family: var(--f-mono);
+    font-size: 0.86em;
+    background: var(--ground-deep);
+    padding: 0.12em 0.36em;
+    overflow-wrap: anywhere;
+  }
+  .prose img {
+    display: block;
+  }
+  .prose blockquote:not(.pull) {
+    padding-left: 1.2rem;
+    border-left: 1px solid var(--line);
+    color: var(--muted);
+  }
+
+  /* code */
+  .code {
+    background: var(--ground-deep);
+    border-top: 1px solid var(--line);
+  }
+  .code-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 0.55rem 1.1rem 0;
+    font-size: 0.74rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .code-bar button {
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    color: var(--muted);
+    background: none;
+    border: 0;
+    padding: 0.3rem 0 0.3rem 0.6rem;
+    cursor: pointer;
+  }
+  .code-bar button:hover {
+    color: var(--ink);
+  }
+  .code pre {
+    margin: 0;
+    padding: 0.6rem 1.1rem 1.1rem;
+    overflow-x: auto;
+    font: 400 0.86rem/1.7 var(--f-mono);
+    tab-size: 2;
+    background: transparent !important;
+  }
+  .code code {
+    font: inherit;
+  }
+
+  /* tables */
+  .prose table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 0.94rem;
+    line-height: 1.5;
+  }
+  .prose th {
+    text-align: left;
+    font-weight: 500;
+    font-size: 0.74rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 1rem 0.6rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .prose td {
+    padding: 0.8rem 1rem 0.8rem 0;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  .prose td:first-child {
+    font-weight: 500;
+  }
+
+  /* ---------- desktop: essays arrive, then the contents room ---------- */
+  @media (min-width: 861px) {
+    .post .toc {
+      display: block;
+      grid-column: 1 / 4;
+      grid-row: 1 / span 3;
+      align-self: start;
+      position: sticky;
+      top: 2.4rem;
+      padding: clamp(3rem, 9vh, 6rem) 1rem 0 0;
+    }
+    .post-head {
+      grid-column: 4 / -1;
+    }
+    .post-head .meta-row {
+      display: none;
+    }
+    .prose {
+      grid-column: 4 / 11;
+    }
+    .post-end {
+      grid-column: 4 / -1;
+    }
+    .prose .wide {
+      margin-right: -15%;
+    }
+
+    .is-essay .post-head {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: inherit;
+      min-height: min(calc(100svh - 90px), 860px);
+      align-content: end;
+      padding-bottom: 2.2rem;
+    }
+    .is-essay .post-head > * {
+      grid-column: 1 / 10;
+    }
+    .is-essay h1 {
+      font-size: clamp(2.4rem, 5.2vw, 4.6rem);
+      line-height: 1.04;
+      letter-spacing: -0.015em;
+      max-width: 16em;
+    }
+    .is-essay .post-head .foot {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      margin-top: clamp(2rem, 8vh, 5rem);
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+    }
+    .is-essay .toc {
+      grid-row: 2 / span 2;
+      padding-top: 4rem;
+    }
+    .is-essay .toc-meta {
+      display: none;
+    }
+    .is-essay .prose {
+      grid-row: 2;
+      padding-top: 4rem;
+    }
+    .is-essay .post-end {
+      grid-row: 3;
+    }
+  }
+  @media (max-width: 860px) {
+    .post-head,
+    .prose,
+    .post-end {
+      grid-column: 1 / -1;
+    }
+    .post-head {
+      padding-top: 2rem;
+    }
+    .prose {
+      font-size: 1rem;
+    }
+  }
+</style>

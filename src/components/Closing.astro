@@ -1,0 +1,17 @@
+---
+import { settings } from '../lib/settings'
+---
+
+<footer class="wall closing">
+  <h2 class="reveal">Say hello.</h2>
+  <ul class="links reveal">
+    <li><a href="/contact/">Contact form</a></li>
+    <li><a href={settings.links.github} target="_blank" rel="noopener">GitHub</a></li>
+    <li><a href={settings.links.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
+    <li><a href="/rss.xml">RSS</a></li>
+  </ul>
+  <div class="colophon">
+    <span>© {new Date().getFullYear()} {settings.name}</span>
+    <span>Set in Zen Kaku Gothic New. The wall follows your local time.</span>
+  </div>
+</footer>

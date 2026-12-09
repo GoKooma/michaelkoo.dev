@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro'
+import Hero from '../components/Hero.astro'
+import Room from '../components/Room.astro'
+import EntryList, { type Entry } from '../components/EntryList.astro'
+import Closing from '../components/Closing.astro'
+import work from '../data/work.json'
+import { getPosts, formatDate, isoDate, kindLabel, postUrl, readingMinutes } from '../lib/writing'
+
+const posts = (await getPosts()).slice(0, 5)
+const writing: Entry[] = posts.map(p => ({
+  href: postUrl(p),
+  title: p.data.title,
+  lead: formatDate(p.data.date),
+  leadDate: isoDate(p.data.date),
+  summary: p.data.kind === 'essay' ? p.data.description : undefined,
+  aside: `${kindLabel(p.data.kind)} · ${readingMinutes(p.body)} min`,
+  note: p.data.kind === 'note',
+}))
+const projects: Entry[] = work.map(w => ({
+  href: w.href,
+  title: w.title,
+  lead: w.kind,
+  summary: w.summary,
+  aside: `${w.action} ↗`,
+  external: true,
+}))
+---
+
+<Base>
+  <Hero slot="header" />
+
+  <Room label="About" id="about">
+    <p class="statement">
+      I start the day with a latte and end it, when I can, with a few rallies on a tennis court. <span
+        >Evenings are for walks with my wife Elisha and our dog Churri, and the Palos Verdes coast
+        is where I go when I need quiet. I played cello from second grade through high school,
+        fenced as a teenager, and still mean to go back to both.</span
+      >
+    </p>
+    <a class="more" href="/about/">More about me</a>
+  </Room>
+
+  <Room label="Writing" id="writing">
+    {
+      writing.length ? (
+        <>
+          <EntryList items={writing} />
+          <a class="more" href="/writing/">
+            All writing
+          </a>
+        </>
+      ) : (
+        <>
+          <p class="empty">The first essays are on their way.</p>
+          <a class="more" href="/rss.xml">
+            Follow by RSS
+          </a>
+        </>
+      )
+    }
+  </Room>
+
+  <Room label="Work" id="work">
+    <EntryList items={projects} />
+  </Room>
+
+  <Closing slot="closing" />
+</Base>

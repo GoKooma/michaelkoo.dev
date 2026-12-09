@@ -1,0 +1,106 @@
+---
+import '../styles/global.css'
+import TopBar from '../components/TopBar.astro'
+import Analytics from '../components/Analytics.astro'
+import { settings } from '../lib/settings'
+import { themeCss, themeConfig } from '../lib/theme'
+
+interface Props {
+  title?: string
+  description?: string
+  current?: 'about' | 'writing' | 'work' | 'contact'
+  type?: 'website' | 'article'
+  published?: Date
+  noindex?: boolean
+}
+
+const {
+  title,
+  description = settings.description,
+  current,
+  type = 'website',
+  published,
+  noindex = false,
+} = Astro.props
+const pageTitle = title ? `${title} · ${settings.name}` : settings.name
+const canonical = new URL(Astro.url.pathname, Astro.site)
+const gtag = import.meta.env.PROD ? settings.analytics.gtagId : ''
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:title" content={title ?? settings.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={settings.name} />
+    {published && <meta property="article:published_time" content={published.toISOString()} />}
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${settings.name} · Writing`}
+      href="/rss.xml"
+    />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <!-- The wall follows the visitor's day: set the scheme before the first paint. -->
+    <script is:inline define:vars={{ theme: themeConfig }}>
+      ;(function () {
+        var root = document.documentElement
+        var dark = window.matchMedia('(prefers-color-scheme: dark)')
+        function apply() {
+          var d = new Date()
+          var m = d.getHours() * 60 + d.getMinutes()
+          var night = m >= theme.nightFrom || m < theme.dayFrom || dark.matches
+          var next = night ? theme.night : theme.day
+          if (root.getAttribute('data-scheme') !== next) root.setAttribute('data-scheme', next)
+        }
+        apply()
+        dark.addEventListener('change', apply)
+        setInterval(apply, 60000)
+      })()
+    </script>
+    <style is:global set:html={themeCss}></style>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Zen+Kaku+Gothic+New:wght@300;400;500&display=swap"
+    />
+
+    {gtag && <Analytics id={gtag} />}
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <slot name="fixed" />
+    <div class="site" id="site">
+      <div class="lit" id="lit" aria-hidden="true"></div>
+      <slot name="header"><header class="wall"><TopBar current={current} /></header></slot>
+      <main id="main">
+        <slot />
+      </main>
+      <slot name="closing">
+        <footer class="wall">
+          <div class="colophon">
+            <span>© {new Date().getFullYear()} {settings.name}</span>
+            <span>Set in Zen Kaku Gothic New. The wall follows your local time.</span>
+          </div>
+        </footer>
+      </slot>
+    </div>
+    <script>
+      import '../scripts/wall'
+    </script>
+  </body>
+</html>

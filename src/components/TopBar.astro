@@ -1,0 +1,30 @@
+---
+import { settings } from '../lib/settings'
+
+interface Props {
+  current?: 'about' | 'writing' | 'work' | 'contact'
+}
+const { current } = Astro.props
+const items = [
+  { key: 'about', label: 'About', href: '/about/' },
+  { key: 'writing', label: 'Writing', href: '/writing/' },
+  { key: 'work', label: 'Work', href: '/#work' },
+] as const
+---
+
+<div class="top">
+  <a class="mark" href="/">{settings.name}</a>
+  <nav aria-label="Primary">
+    <ul>
+      {
+        items.map(i => (
+          <li>
+            <a href={i.href} aria-current={current === i.key ? 'page' : undefined}>
+              {i.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</div>

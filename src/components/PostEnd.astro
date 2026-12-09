@@ -1,0 +1,173 @@
+---
+/** After the prose: keep reading, email, comments. Sections switch on from src/settings/site.json. */
+import EntryList, { type Entry } from './EntryList.astro'
+import { settings } from '../lib/settings'
+import { postUrl, type Post } from '../lib/writing'
+
+interface Props {
+  previous?: Post
+  next?: Post
+}
+const { previous, next } = Astro.props
+const reading: Entry[] = [
+  ...(previous ? [{ href: postUrl(previous), title: previous.data.title, lead: 'Previous' }] : []),
+  ...(next ? [{ href: postUrl(next), title: next.data.title, lead: 'Next' }] : []),
+]
+const { newsletter, comments } = settings
+---
+
+<footer class="post-end">
+  <section class="end-room" aria-labelledby="end-reading">
+    <h2 id="end-reading">Keep reading</h2>
+    <div>
+      {reading.length > 0 && <EntryList items={reading} />}
+      <a class="more" href="/writing/">All writing</a>
+    </div>
+  </section>
+
+  <section class="end-room" aria-labelledby="end-follow">
+    <h2 id="end-follow">{newsletter.enabled ? 'By email' : 'Follow'}</h2>
+    {
+      newsletter.enabled ? (
+        <div class="sub">
+          <p>{newsletter.blurb}</p>
+          <form action={newsletter.action} method="post" target="_blank">
+            <label class="field">
+              Email
+              <input type="email" name="email" autocomplete="email" required />
+            </label>
+            <button class="btn" type="submit">
+              Subscribe
+            </button>
+          </form>
+        </div>
+      ) : (
+        <div class="sub">
+          <p>New essays and notes arrive by RSS. Add the feed to any reader.</p>
+          <a class="more" href="/rss.xml">
+            RSS feed
+          </a>
+        </div>
+      )
+    }
+  </section>
+
+  {
+    comments.enabled && (
+      <section class="end-room" aria-labelledby="end-comments">
+        <h2 id="end-comments">Comments</h2>
+        <div
+          class="cmt"
+          data-repo={comments.repo}
+          data-repo-id={comments.repoId}
+          data-category={comments.category}
+          data-category-id={comments.categoryId}
+        >
+          <p>Comments live in GitHub Discussions and load only when you ask for them.</p>
+          <button class="btn" type="button" data-load-comments>
+            Load comments
+          </button>
+        </div>
+      </section>
+    )
+  }
+</footer>
+
+<script>
+  /* Giscus loads on request, so a reader who never opens comments fetches nothing from GitHub. */
+  document
+    .querySelector<HTMLButtonElement>('[data-load-comments]')
+    ?.addEventListener('click', e => {
+      const button = e.currentTarget as HTMLButtonElement
+      const box = button.closest<HTMLElement>('.cmt')
+      if (!box) return
+      const dark = document.documentElement.getAttribute('data-scheme')?.endsWith('-night')
+      const s = document.createElement('script')
+      s.src = 'https://giscus.app/client.js'
+      s.async = true
+      s.crossOrigin = 'anonymous'
+      const attrs: Record<string, string> = {
+        'data-repo': box.dataset.repo ?? '',
+        'data-repo-id': box.dataset.repoId ?? '',
+        'data-category': box.dataset.category ?? '',
+        'data-category-id': box.dataset.categoryId ?? '',
+        'data-mapping': 'pathname',
+        'data-strict': '1',
+        'data-reactions-enabled': '0',
+        'data-input-position': 'bottom',
+        'data-theme': dark ? 'dark' : 'light',
+        'data-lang': 'en',
+        'data-loading': 'lazy',
+      }
+      Object.entries(attrs).forEach(([k, v]) => s.setAttribute(k, v))
+      button.replaceWith(s)
+    })
+</script>
+
+<style>
+  .end-room {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 1rem 2rem;
+    padding-block: 2.6rem;
+    border-top: 1px solid var(--line);
+  }
+  .end-room > h2 {
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-top: 0.3rem;
+  }
+  .end-room :global(.entries a) {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    padding-block: 0.9rem;
+  }
+  .end-room :global(.entries li:first-child) {
+    border-top: 0;
+  }
+  .end-room :global(.entries li:first-child a) {
+    padding-top: 0;
+  }
+  .end-room :global(.entries h3) {
+    font-size: 1.15rem;
+  }
+  .end-room :global(.more) {
+    margin-top: 1.4rem;
+  }
+  .sub {
+    display: grid;
+    gap: 0.4rem;
+    max-width: 34rem;
+  }
+  .sub p,
+  .cmt p {
+    color: var(--muted);
+  }
+  .sub form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem 1.4rem;
+    align-items: end;
+    margin-top: 0.6rem;
+  }
+  .sub .field {
+    flex: 1 1 15rem;
+  }
+  .sub :global(.more) {
+    margin-top: 0.6rem;
+  }
+  .cmt .btn {
+    margin-top: 0.8rem;
+  }
+  @media (max-width: 860px) {
+    .end-room {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.8rem;
+    }
+    .end-room :global(.entries a) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

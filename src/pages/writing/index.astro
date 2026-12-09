@@ -1,0 +1,71 @@
+---
+import Base from '../../layouts/Base.astro'
+import EntryList, { type Entry } from '../../components/EntryList.astro'
+import {
+  getPosts,
+  formatDate,
+  isoDate,
+  kindLabel,
+  postUrl,
+  readingMinutes,
+} from '../../lib/writing'
+
+const posts = await getPosts()
+const years = [...new Set(posts.map(p => p.data.date.getUTCFullYear()))]
+const byYear = years.map(year => ({
+  year,
+  items: posts
+    .filter(p => p.data.date.getUTCFullYear() === year)
+    .map(
+      (p): Entry => ({
+        href: postUrl(p),
+        title: p.data.title,
+        lead: formatDate(p.data.date).slice(5),
+        leadDate: isoDate(p.data.date),
+        summary: p.data.kind === 'essay' ? p.data.description : undefined,
+        aside: `${kindLabel(p.data.kind)} · ${readingMinutes(p.body)} min`,
+        note: p.data.kind === 'note',
+      }),
+    ),
+}))
+---
+
+<Base
+  title="Writing"
+  description="Essays and notes on building systems that stay simple as they grow."
+  current="writing"
+>
+  <section class="wall intro">
+    <h1>Writing</h1>
+    <p>Essays go deep on one idea. Notes are short things I learned and want to remember.</p>
+    <a class="more" href="/rss.xml">RSS feed</a>
+  </section>
+
+  {
+    byYear.length ? (
+      byYear.map(({ year, items }) => (
+        <section class="wall room year" aria-labelledby={`y${year}`}>
+          <h2 class="room-label" id={`y${year}`}>
+            {year}
+          </h2>
+          <div class="room-body">
+            <EntryList items={items} />
+          </div>
+        </section>
+      ))
+    ) : (
+      <section class="wall room year">
+        <h2 class="room-label">Soon</h2>
+        <div class="room-body">
+          <p class="empty">The first essays are on their way.</p>
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .year {
+    padding-block: 3rem;
+  }
+</style>
