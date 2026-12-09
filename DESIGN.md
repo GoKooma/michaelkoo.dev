@@ -39,7 +39,7 @@ Roles:
 - `ground` is the wall and the only background.
 - `ink` is for names, titles, prose and the focus outline.
 - `muted` is the second voice: taglines, summaries, nav, room labels, and the second half of a statement.
-- `faint` is for metadata only (dates, kinds, read times, HUD, colophon), and only on `ground`. In Concrete Day it reaches 4.47:1 on `ground-deep`, which is below the floor.
+- `faint` is for metadata only (dates, kinds, read times, HUD, colophon) and code comments. It reads on `ground` and `ground-deep` in every scheme.
 - `accent` is the single warm note: nav hover, settled nodes, the shortest path, and the endpoint rings. In both Concrete schemes, `accent` equals `ink`. That is intended, because Concrete is monochrome.
 - `line` is for 1px hairlines only. Never use it to draw a box.
 - `joint`, `hole`, `joint-lit` and `hole-lit` are for the wall texture only.
@@ -51,16 +51,16 @@ Contrast on `ground` (WCAG 2), with every text pair at or above 4.5:1:
 |---|---|---|---|---|
 | `ink` | 14.5 | 14.5 | 13.6 | 14.9 |
 | `muted` | 9.6 | 8.5 | 7.1 | 9.4 |
-| `faint` | 7.1 | 5.6 | 4.95 | 5.8 |
+| `faint` | 7.1 | 5.6 | 5.2 | 5.8 |
 | `accent` | 5.8 | 14.5 | 13.6 | 8.3 |
 
-When you add a scheme, keep `faint` at 4.5:1 or above on `ground`, and keep `accent` at 4.5:1 or above if it is used as text.
+When you add a scheme, keep `faint` at 4.5:1 or above on both `ground` and `ground-deep`, and keep `accent` at 4.5:1 or above if it is used as text.
 
 ## Type
 
-There is one family: **Zen Kaku Gothic New** (Google Fonts, weights 300, 400 and 500), with the stack `sans`. Do not add a second face. Do not use italics. Do not use weights above 500.
+There is one family for words: **Zen Kaku Gothic New** (Google Fonts, weights 300, 400 and 500), with the stack `sans`. The one exception is code, set in **IBM Plex Mono** (weights 400 and 500, stack `mono`) in the `code` style. Do not add another face. Do not use italics. Do not use weights above 500.
 
-- **Display** (`name`, `closing`) is weight 300 with tight leading and negative tracking. Use `name` once per site, on the arrival screen, and `closing` once per page.
+- **Display** (`name`, `post-title`, `closing`) is weight 300 with tight leading and negative tracking. Use `name` once per site, on the home arrival screen; `post-title` once per essay, on its arrival screen; and `closing` once per page.
 - **Statement** sets first-person paragraphs, such as About, at a large size. The first sentence is `ink` and the rest is `muted`.
 - **Text**: `entry-title` for essays and projects, `note-title` for short notes, `tagline` under the name, and `body` at 16px/1.7.
 - **Labels** are uppercase with wide tracking: `room-label` and `nav` at weight 500; `more`, `meta` and `hud` at weight 400. `meta` and `hud` use tabular numerals.
@@ -72,9 +72,35 @@ There is one family: **Zen Kaku Gothic New** (Google Fonts, weights 300, 400 and
 - The grid has 12 columns. The gap is `gap-min`–`gap-max` (`clamp(12px, 2vw, 28px)`), the side margins are `gutter-min`–`gutter-max` (`clamp(20px, 6vw, 96px)`, plus any safe-area inset), and the maximum width is `wall-max`.
 - **Arrival:** the height is `min(100svh, 1000px)`. The rows hold the top bar, the opening (columns 4–12, aspect 2:1), the name (columns 1–8), and the foot line (HUD on the left, "Enter" with a pulsing 1px drip on the right).
 - **Room:** the vertical padding is `room-min`–`room-max` (`clamp(5rem, 13vh, 9.5rem)`), with a `line` top border. The label spans columns 1–3 and the body spans columns 4–12. Blocks inside a room are `stack` apart.
-- **Order on the home page:** arrival, About, Writing, Work, closing. A post page uses one room: the title in the label position and the prose in columns 4–12.
+- **Order on the home page:** arrival, About, Writing, Work, closing. Post pages are described under Post pages, below.
 - **Below 860px**, everything spans all 12 columns, the opening becomes 3:2, and entry rows stack with the meta moved above the title.
 - **Corners:** `radius-none` everywhere. Concrete has no rounded corners.
+
+### Post pages
+
+Essays arrive; notes don't.
+
+- **Essay arrival.** An essay opens on its own quiet screen, like the home page. Below the top bar, aligned to the bottom of a `min(100svh − top bar, 860px)` screen:
+  - the kicker `Essay` in `nav` style, `muted`;
+  - the title in `post-title`, columns 1–9;
+  - the dek in `tagline`, at most 40ch;
+  - a foot line under a `line` rule: date and read time in `meta` on the left, "Begin" with the drip on the right, linking to the first section.
+- **Essay room.** Below the arrival, the post is one room:
+  - Contents in columns 1–3, sticky 2.4rem from the top: a `room-label` heading, then the h2 and h3 titles in `faint` along a `line` rule. The section being read turns `ink` with a 1px `accent` mark.
+  - Prose in columns 4–10, in `prose` at most 68ch, with `post-h2` and `post-h3` headings.
+- **Note.** A note has no arrival. Its header sits in columns 4–12 (kicker `Note`, title in `note-head`), date and read time sit in columns 1–3, and the prose follows in columns 4–10.
+- **Reading progress.** A fixed 1px slit in the left margin, `line` at rest, fills from the top with `accent` as you read. It is the only fixed element on a post.
+- **Links in prose** carry a `line` underline that turns `ink` on hover.
+- **Side notes.** A numbered `accent` superscript in the text. The note follows its paragraph in `.86rem` `muted`, with a 1px `line` rule on its left and the number in `accent`.
+- **Figures** may extend into columns 11–12. They sit between `line` rules top and bottom, with a caption below in `.86rem` `muted`. Diagrams use only `ink`, `muted`, `faint`, `line` and `accent`, with 13px labels in `sans`, drawn at real pixel size so labels never shrink.
+- **Code blocks** are a `ground-deep` plane with a `line` top edge. A bar shows the filename (uppercase, `faint`) and a Copy button; the code is in `code`. Highlighting uses only `accent` (keywords, numbers), `muted` (strings) and `faint` (comments). Long lines scroll inside the block, never the page.
+- **Tables** use `line` rules only, with uppercase heads in `muted` and the first column at weight 500. Wide tables scroll inside their own wrapper.
+- **Pull quote:** at most one per essay, in the `statement` style, first part `ink`, the rest `muted`.
+- **End matter** follows the prose in columns 4–12. Each part is a small room with a 9rem label column:
+  - Keep reading: previous and next post as an EntryList, then a MoreLink "All writing".
+  - By email: one line on what and how often, a `ground-deep` field, and a `more`-style Subscribe button.
+  - Comments: GitHub Discussions (Giscus), loaded only when the reader clicks "Load comments".
+- **Below 860px** a post is one column: the arrival becomes a plain header, the contents column is hidden, and side notes and figures stay in the flow.
 
 ### The wall texture
 
