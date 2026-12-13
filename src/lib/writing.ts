@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content'
+import { settings } from './settings'
 
 export type Post = CollectionEntry<'writing'>
 
@@ -10,6 +11,12 @@ const showDrafts = import.meta.env.DEV || previewBuild
 export async function getPosts(): Promise<Post[]> {
   const posts = await getCollection('writing', ({ data }) => showDrafts || !data.draft)
   return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+}
+
+/** Whether Writing is shown on the home page and in the nav: once `writing.showFrom` posts are
+ *  live in this build (drafts count in dev and previews). Posts, /writing/ and RSS exist regardless. */
+export async function writingShown(): Promise<boolean> {
+  return (await getPosts()).length >= settings.writing.showFrom
 }
 
 /** 2026.11.24 — the date format used everywhere on the site. */

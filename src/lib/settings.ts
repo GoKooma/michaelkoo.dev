@@ -74,6 +74,8 @@ const schema = z.object({
     categoryId: z.string().default(''),
   }),
   analytics: z.object({ gtagId: z.string().default('') }),
+  // Writing appears on the home page and in the nav once this many posts are live.
+  writing: z.object({ showFrom: z.int().min(1).max(50) }).default({ showFrom: 3 }),
 })
 
 export type Settings = z.infer<typeof schema>

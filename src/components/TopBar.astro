@@ -1,15 +1,17 @@
 ---
 import { settings } from '../lib/settings'
+import { writingShown } from '../lib/writing'
 
 interface Props {
   current?: 'about' | 'writing' | 'work' | 'contact'
 }
 const { current } = Astro.props
+const showWriting = await writingShown()
 const items = [
   { key: 'about', label: 'About', href: '/about/' },
   { key: 'writing', label: 'Writing', href: '/writing/' },
   { key: 'work', label: 'Work', href: '/#work' },
-] as const
+].filter(i => i.key !== 'writing' || showWriting || current === 'writing')
 ---
 
 <div class="top">

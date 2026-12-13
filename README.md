@@ -55,7 +55,7 @@ draft: true # visible in npm run dev and Netlify deploy previews; left out of th
 - **Sign in:** either set up GitHub sign-in in Netlify once (below), or choose "Sign in with token" and paste a GitHub [fine-grained token](https://github.com/settings/personal-access-tokens/new) limited to this repository with Contents read and write.
 - **On your own machine:** run `npm run dev`, open `http://localhost:4321/admin/index.html` in Chrome or Edge, and choose "Work with Local Repository". Edits are saved to your files; commit them as usual.
 - **Collections:** "Posts" (`.md`) has the rich text editor; "Posts (MDX)" edits the source directly so components stay intact; "Settings › Site" holds the name, tagline, links, light times and hero tuning.
-- **New posts start as drafts.** Turn Draft off to publish.
+- **New posts start as drafts.** Turn Draft off to publish. The home page's Writing section and the nav link appear once 3 posts are published (Settings › Site › Writing); until then each post still has its own shareable URL.
 - **Images** uploaded in the editor go to `public/images/writing/`.
 - `public/admin/config.yml` mirrors `src/content.config.ts` and `src/lib/settings.ts`; change them together. To update Sveltia, change the version in `public/admin/index.html`.
 

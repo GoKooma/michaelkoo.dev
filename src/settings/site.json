@@ -31,6 +31,9 @@
   "analytics": {
     "gtagId": "G-V3LSX882Z9"
   },
+  "writing": {
+    "showFrom": 3
+  },
   "hero": {
     "graph": {
       "spacing": 40,
