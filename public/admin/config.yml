@@ -1,0 +1,462 @@
+# Sveltia CMS: https://github.com/sveltia/sveltia-cms
+# Edits commit straight to main, and Netlify rebuilds the site.
+# Fields mirror src/content.config.ts (posts) and src/lib/settings.ts (site settings);
+# keep them in step when either changes.
+
+backend:
+  name: github
+  repo: GoKooma/michaelkoo.dev
+  branch: main
+  # Sign-in: Netlify's GitHub OAuth (set up in the Netlify dashboard), or a GitHub access token.
+
+site_url: https://michaelkoo.dev
+
+media_folder: public/images/writing
+public_folder: /images/writing
+
+output:
+  omit_empty_optional_fields: true
+  json:
+    indent_style: space
+    indent_size: 2
+
+collections:
+  - name: posts
+    label: Posts
+    label_singular: Post
+    description: Essays and notes in Markdown. New posts start as drafts, visible only in deploy previews.
+    folder: src/content/writing
+    extension: md
+    format: frontmatter
+    create: true
+    slug: '{{slug}}'
+    preview_path: 'writing/{{slug}}/'
+    summary: "{{title}} · {{kind}} · {{date | date('YYYY.MM.DD')}}{{draft | ternary(' · draft', '')}}"
+    sortable_fields:
+      fields: [date, title]
+      default:
+        field: date
+        direction: descending
+    fields:
+      - { name: title, label: Title, widget: string }
+      - name: description
+        label: Description
+        widget: text
+        required: false
+        hint: One sentence under the title and in lists. Essays only.
+      - name: date
+        label: Date
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+      - name: updated
+        label: Updated
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+        required: false
+      - name: kind
+        label: Kind
+        widget: select
+        options: [{ label: Essay, value: essay }, { label: Note, value: note }]
+        default: essay
+        hint: An essay is a deep dive with its own arrival screen and contents; a note is a short write-up.
+      - name: draft
+        label: Draft
+        widget: boolean
+        default: true
+        hint: Drafts show in npm run dev and Netlify deploy previews, never on the live site or in RSS.
+      - name: body
+        label: Body
+        widget: markdown
+        hint: 'Name a code block''s file with ```ts title="orders.ts". A ```mermaid block becomes a diagram.'
+
+  - name: posts_mdx
+    label: Posts (MDX)
+    label_singular: MDX post
+    description: Posts that use components such as Sidenote, Figure, Pull or Sequence. The body is edited as source so the components stay intact.
+    folder: src/content/writing
+    extension: mdx
+    format: frontmatter
+    create: true
+    slug: '{{slug}}'
+    preview_path: 'writing/{{slug}}/'
+    summary: "{{title}} · {{kind}} · {{date | date('YYYY.MM.DD')}}{{draft | ternary(' · draft', '')}}"
+    sortable_fields:
+      fields: [date, title]
+      default:
+        field: date
+        direction: descending
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: description, label: Description, widget: text, required: false }
+      - { name: date, label: Date, widget: datetime, type: date, format: YYYY-MM-DD }
+      - {
+          name: updated,
+          label: Updated,
+          widget: datetime,
+          type: date,
+          format: YYYY-MM-DD,
+          required: false,
+        }
+      - name: kind
+        label: Kind
+        widget: select
+        options: [{ label: Essay, value: essay }, { label: Note, value: note }]
+        default: essay
+      - { name: draft, label: Draft, widget: boolean, default: true }
+      - name: body
+        label: Body (MDX source)
+        widget: markdown
+        modes: [raw]
+
+  - name: settings
+    label: Settings
+    files:
+      - name: site
+        label: Site
+        file: src/settings/site.json
+        format: json
+        fields:
+          - { name: name, label: Name, widget: string }
+          - {
+              name: tagline,
+              label: Tagline,
+              widget: text,
+              hint: Under the name on the home and About pages.,
+            }
+          - {
+              name: description,
+              label: Description,
+              widget: text,
+              hint: For search engines and link previews.,
+            }
+          - { name: url, label: Site URL, widget: string }
+          - name: theme
+            label: Light
+            widget: object
+            hint: The wall turns to the night scheme at nightFrom and back at dayFrom, in the visitor's local time.
+            fields:
+              - { name: day, label: Day scheme, widget: select, options: [espresso, concrete] }
+              - { name: night, label: Night scheme, widget: select, options: [concrete, espresso] }
+              - name: nightFrom
+                label: Night from (HH:MM)
+                widget: string
+                pattern: ['^([01]\d|2[0-3]):[0-5]\d$', 'Use 24-hour HH:MM']
+              - name: dayFrom
+                label: Day from (HH:MM)
+                widget: string
+                pattern: ['^([01]\d|2[0-3]):[0-5]\d$', 'Use 24-hour HH:MM']
+          - name: links
+            label: Links
+            widget: object
+            fields:
+              - { name: github, label: GitHub, widget: string }
+              - { name: linkedin, label: LinkedIn, widget: string }
+          - name: contact
+            label: Contact form
+            widget: object
+            fields:
+              - { name: formspreeId, label: Formspree form ID, widget: string }
+          - name: newsletter
+            label: Newsletter
+            widget: object
+            collapsed: true
+            fields:
+              - { name: enabled, label: Enabled, widget: boolean }
+              - {
+                  name: action,
+                  label: Form action URL (Buttondown),
+                  widget: string,
+                  required: false,
+                }
+              - { name: blurb, label: Blurb, widget: string }
+          - name: comments
+            label: Comments (Giscus)
+            widget: object
+            collapsed: true
+            fields:
+              - { name: enabled, label: Enabled, widget: boolean }
+              - { name: repo, label: Repository, widget: string, required: false }
+              - { name: repoId, label: Repository ID, widget: string, required: false }
+              - { name: category, label: Category, widget: string, required: false }
+              - { name: categoryId, label: Category ID, widget: string, required: false }
+          - name: analytics
+            label: Analytics
+            widget: object
+            collapsed: true
+            fields:
+              - { name: gtagId, label: Google Analytics ID, widget: string, required: false }
+          - name: hero
+            label: Hero animation (advanced)
+            widget: object
+            collapsed: true
+            hint: Tuning for the shortest-path animation on the home page. Times are in milliseconds. See DESIGN.md › The hero.
+            fields:
+              - name: graph
+                label: Graph
+                widget: object
+                fields:
+                  - {
+                      name: spacing,
+                      label: Node spacing (px),
+                      widget: number,
+                      value_type: int,
+                      min: 16,
+                      max: 120,
+                    }
+                  - {
+                      name: spacingNarrow,
+                      label: Node spacing on phones (px),
+                      widget: number,
+                      value_type: int,
+                      min: 12,
+                      max: 120,
+                    }
+                  - {
+                      name: maxNodes,
+                      label: Max nodes,
+                      widget: number,
+                      value_type: int,
+                      min: 10,
+                      max: 400,
+                    }
+                  - {
+                      name: neighbors,
+                      label: Links per node,
+                      widget: number,
+                      value_type: int,
+                      min: 1,
+                      max: 8,
+                    }
+                  - {
+                      name: reach,
+                      label: Link reach (× spacing),
+                      widget: number,
+                      value_type: float,
+                      min: 1,
+                      max: 6,
+                      step: 0.1,
+                    }
+              - name: timing
+                label: Timing (ms)
+                widget: object
+                fields:
+                  - {
+                      name: stepBudget,
+                      label: Search duration,
+                      widget: number,
+                      value_type: int,
+                      min: 200,
+                      max: 30000,
+                    }
+                  - {
+                      name: stepMin,
+                      label: Fastest step,
+                      widget: number,
+                      value_type: int,
+                      min: 4,
+                      max: 1000,
+                    }
+                  - {
+                      name: stepMax,
+                      label: Slowest step,
+                      widget: number,
+                      value_type: int,
+                      min: 4,
+                      max: 1000,
+                    }
+                  - {
+                      name: trace,
+                      label: Trace,
+                      widget: number,
+                      value_type: int,
+                      min: 0,
+                      max: 10000,
+                    }
+                  - { name: hold, label: Hold, widget: number, value_type: int, min: 0, max: 60000 }
+                  - { name: fade, label: Fade, widget: number, value_type: int, min: 0, max: 10000 }
+                  - {
+                      name: settleFlash,
+                      label: Settle flash,
+                      widget: number,
+                      value_type: int,
+                      min: 0,
+                      max: 5000,
+                    }
+                  - {
+                      name: treeIn,
+                      label: Tree in,
+                      widget: number,
+                      value_type: int,
+                      min: 0,
+                      max: 5000,
+                    }
+                  - {
+                      name: edgeIn,
+                      label: Edge in,
+                      widget: number,
+                      value_type: int,
+                      min: 0,
+                      max: 5000,
+                    }
+                  - { name: dim, label: Dim, widget: number, value_type: int, min: 0, max: 5000 }
+                  - {
+                      name: pathIn,
+                      label: Path in,
+                      widget: number,
+                      value_type: int,
+                      min: 0,
+                      max: 5000,
+                    }
+                  - {
+                      name: pulse,
+                      label: Pulse,
+                      widget: number,
+                      value_type: int,
+                      min: 0,
+                      max: 10000,
+                    }
+              - name: lines
+                label: Lines
+                widget: object
+                fields:
+                  - {
+                      name: edgeDay,
+                      label: Edge opacity (day),
+                      widget: number,
+                      value_type: float,
+                      min: 0,
+                      max: 1,
+                      step: 0.005,
+                    }
+                  - {
+                      name: edgeNight,
+                      label: Edge opacity (night),
+                      widget: number,
+                      value_type: float,
+                      min: 0,
+                      max: 1,
+                      step: 0.005,
+                    }
+                  - {
+                      name: treeGlowDay,
+                      label: Tree glow (day),
+                      widget: number,
+                      value_type: float,
+                      min: 0,
+                      max: 1,
+                      step: 0.01,
+                    }
+                  - {
+                      name: treeGlowNight,
+                      label: Tree glow (night),
+                      widget: number,
+                      value_type: float,
+                      min: 0,
+                      max: 1,
+                      step: 0.01,
+                    }
+                  - {
+                      name: treeLineDay,
+                      label: Tree line (day),
+                      widget: number,
+                      value_type: float,
+                      min: 0,
+                      max: 1,
+                      step: 0.01,
+                    }
+                  - {
+                      name: treeLineNight,
+                      label: Tree line (night),
+                      widget: number,
+                      value_type: float,
+                      min: 0,
+                      max: 1,
+                      step: 0.01,
+                    }
+                  - {
+                      name: treeGlowWidth,
+                      label: Tree glow width,
+                      widget: number,
+                      value_type: float,
+                      min: 0,
+                      max: 20,
+                      step: 0.1,
+                    }
+                  - {
+                      name: treeLineWidth,
+                      label: Tree line width,
+                      widget: number,
+                      value_type: float,
+                      min: 0,
+                      max: 10,
+                      step: 0.1,
+                    }
+                  - {
+                      name: pathGlowWidth,
+                      label: Path glow width,
+                      widget: number,
+                      value_type: float,
+                      min: 0,
+                      max: 30,
+                      step: 0.1,
+                    }
+                  - {
+                      name: pathLineWidth,
+                      label: Path line width,
+                      widget: number,
+                      value_type: float,
+                      min: 0,
+                      max: 10,
+                      step: 0.1,
+                    }
+                  - {
+                      name: treeDimTo,
+                      label: Tree dims to,
+                      widget: number,
+                      value_type: float,
+                      min: 0,
+                      max: 1,
+                      step: 0.01,
+                    }
+              - name: endpoints
+                label: Endpoints A and B
+                widget: object
+                fields:
+                  - {
+                      name: radius,
+                      label: Radius,
+                      widget: number,
+                      value_type: float,
+                      min: 1,
+                      max: 30,
+                      step: 0.1,
+                    }
+                  - {
+                      name: pulseGrow,
+                      label: Pulse grow,
+                      widget: number,
+                      value_type: float,
+                      min: 0,
+                      max: 30,
+                      step: 0.1,
+                    }
+                  - {
+                      name: ringTravel,
+                      label: Ring travel,
+                      widget: number,
+                      value_type: float,
+                      min: 0,
+                      max: 100,
+                      step: 0.5,
+                    }
+                  - {
+                      name: bloom,
+                      label: Bloom,
+                      widget: number,
+                      value_type: float,
+                      min: 0,
+                      max: 60,
+                      step: 0.5,
+                    }

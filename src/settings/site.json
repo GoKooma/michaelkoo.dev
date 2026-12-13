@@ -9,6 +9,28 @@
     "nightFrom": "19:36",
     "dayFrom": "05:36"
   },
+  "links": {
+    "github": "https://github.com/GoKooma",
+    "linkedin": "https://linkedin.com/in/gokooma"
+  },
+  "contact": {
+    "formspreeId": "xqknokyy"
+  },
+  "newsletter": {
+    "enabled": false,
+    "action": "",
+    "blurb": "New essays and notes, about once a month."
+  },
+  "comments": {
+    "enabled": false,
+    "repo": "",
+    "repoId": "",
+    "category": "",
+    "categoryId": ""
+  },
+  "analytics": {
+    "gtagId": "G-V3LSX882Z9"
+  },
   "hero": {
     "graph": {
       "spacing": 40,
@@ -50,27 +72,5 @@
       "ringTravel": 26,
       "bloom": 20
     }
-  },
-  "links": {
-    "github": "https://github.com/GoKooma",
-    "linkedin": "https://linkedin.com/in/gokooma"
-  },
-  "contact": {
-    "formspreeId": "xqknokyy"
-  },
-  "newsletter": {
-    "enabled": false,
-    "action": "",
-    "blurb": "New essays and notes, about once a month."
-  },
-  "comments": {
-    "enabled": false,
-    "repo": "",
-    "repoId": "",
-    "category": "",
-    "categoryId": ""
-  },
-  "analytics": {
-    "gtagId": "G-V3LSX882Z9"
   }
 }

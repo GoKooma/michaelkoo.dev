@@ -60,15 +60,20 @@ const schema = z.object({
   }),
   links: z.object({ github: z.url(), linkedin: z.url() }),
   contact: z.object({ formspreeId: z.string() }),
-  newsletter: z.object({ enabled: z.boolean(), action: z.string(), blurb: z.string() }),
+  // The CMS leaves empty optional fields out of the file, so these default to ''.
+  newsletter: z.object({
+    enabled: z.boolean(),
+    action: z.string().default(''),
+    blurb: z.string().default(''),
+  }),
   comments: z.object({
     enabled: z.boolean(),
-    repo: z.string(),
-    repoId: z.string(),
-    category: z.string(),
-    categoryId: z.string(),
+    repo: z.string().default(''),
+    repoId: z.string().default(''),
+    category: z.string().default(''),
+    categoryId: z.string().default(''),
   }),
-  analytics: z.object({ gtagId: z.string() }),
+  analytics: z.object({ gtagId: z.string().default('') }),
 })
 
 export type Settings = z.infer<typeof schema>

@@ -48,6 +48,22 @@ draft: true # visible in npm run dev and Netlify deploy previews; left out of th
 - `src/components/diagrams/Sequence.astro` draws sequence diagrams; see the idempotency draft for an example.
 - A ` ```mermaid ` block, in `.md` or `.mdx`, is drawn as a diagram in the Aperture colours and redrawn at the day/night switch (`src/scripts/diagrams.ts`; see the `satisfies` note). Add `class <nodeId> accent` to light the one node that matters. Mermaid loads only on pages that have a diagram. Use it for quick flows and sequences; draw the diagram an essay hangs on with `Sequence` or a `<Figure>`.
 
+## Editing in the browser
+
+[Sveltia CMS](https://github.com/sveltia/sveltia-cms) runs at `/admin/` and edits posts and `src/settings/site.json`. Saving commits straight to `main`, and Netlify rebuilds the live site.
+
+- **Sign in:** either set up GitHub sign-in in Netlify once (below), or choose "Sign in with token" and paste a GitHub [fine-grained token](https://github.com/settings/personal-access-tokens/new) limited to this repository with Contents read and write.
+- **On your own machine:** run `npm run dev`, open `http://localhost:4321/admin/index.html` in Chrome or Edge, and choose "Work with Local Repository". Edits are saved to your files; commit them as usual.
+- **Collections:** "Posts" (`.md`) has the rich text editor; "Posts (MDX)" edits the source directly so components stay intact; "Settings › Site" holds the name, tagline, links, light times and hero tuning.
+- **New posts start as drafts.** Turn Draft off to publish.
+- **Images** uploaded in the editor go to `public/images/writing/`.
+- `public/admin/config.yml` mirrors `src/content.config.ts` and `src/lib/settings.ts`; change them together. To update Sveltia, change the version in `public/admin/index.html`.
+
+GitHub sign-in through Netlify, once:
+
+1. On GitHub, create an OAuth app (Settings › Developer settings › OAuth Apps) with the callback URL `https://api.netlify.com/auth/done`.
+2. In Netlify, open the site's Access & security › OAuth, install a GitHub provider, and paste the app's client ID and secret.
+
 ## Changing the look
 
 - **Themes:** set `theme.day` and `theme.night` in `src/settings/site.json` to `concrete` or `espresso`. `nightFrom` and `dayFrom` set when night starts and ends in the visitor's local time.
