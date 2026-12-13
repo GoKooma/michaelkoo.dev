@@ -8,7 +8,13 @@ import { settings } from '../lib/settings'
     <li><a href="/contact/">Contact form</a></li>
     <li><a href={settings.links.github} target="_blank" rel="noopener">GitHub</a></li>
     <li><a href={settings.links.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
-    <li><a href="/rss.xml">RSS</a></li>
+    {
+      settings.writing.rss && (
+        <li>
+          <a href="/rss.xml">RSS</a>
+        </li>
+      )
+    }
   </ul>
   <div class="colophon">
     <span>© {new Date().getFullYear()} {settings.name}</span>

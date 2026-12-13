@@ -1,7 +1,12 @@
+/* /rss.xml, built only when writing.rss is on in src/settings/site.json. */
 import rss from '@astrojs/rss'
 import type { APIContext } from 'astro'
 import { settings } from '../lib/settings'
 import { getPosts, postUrl } from '../lib/writing'
+
+export function getStaticPaths() {
+  return settings.writing.rss ? [{ params: { feed: 'rss' } }] : []
+}
 
 export async function GET(context: APIContext) {
   const posts = (await getPosts()).filter(p => !p.data.draft)

@@ -42,7 +42,13 @@ const action = `https://formspree.io/f/${settings.contact.formspreeId}`
     <ul class="links elsewhere">
       <li><a href={settings.links.github} target="_blank" rel="noopener">GitHub</a></li>
       <li><a href={settings.links.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
-      <li><a href="/rss.xml">RSS</a></li>
+      {
+        settings.writing.rss && (
+          <li>
+            <a href="/rss.xml">RSS</a>
+          </li>
+        )
+      }
     </ul>
   </Room>
 </Base>

@@ -1,5 +1,5 @@
 ---
-/** After the prose: keep reading, email, comments. Sections switch on from src/settings/site.json. */
+/** After the prose: keep reading, then email or RSS, then comments. Sections switch on from src/settings/site.json. */
 import EntryList, { type Entry } from './EntryList.astro'
 import { settings } from '../lib/settings'
 import { postUrl, type Post } from '../lib/writing'
@@ -14,6 +14,7 @@ const reading: Entry[] = [
   ...(next ? [{ href: postUrl(next), title: next.data.title, lead: 'Next' }] : []),
 ]
 const { newsletter, comments } = settings
+const follow = newsletter.enabled || settings.writing.rss
 ---
 
 <footer class="post-end">
@@ -25,32 +26,34 @@ const { newsletter, comments } = settings
     </div>
   </section>
 
-  <section class="end-room" aria-labelledby="end-follow">
-    <h2 id="end-follow">{newsletter.enabled ? 'By email' : 'Follow'}</h2>
-    {
-      newsletter.enabled ? (
-        <div class="sub">
-          <p>{newsletter.blurb}</p>
-          <form action={newsletter.action} method="post" target="_blank">
-            <label class="field">
-              Email
-              <input type="email" name="email" autocomplete="email" required />
-            </label>
-            <button class="btn" type="submit">
-              Subscribe
-            </button>
-          </form>
-        </div>
-      ) : (
-        <div class="sub">
-          <p>New essays and notes arrive by RSS. Add the feed to any reader.</p>
-          <a class="more" href="/rss.xml">
-            RSS feed
-          </a>
-        </div>
-      )
-    }
-  </section>
+  {
+    follow && (
+      <section class="end-room" aria-labelledby="end-follow">
+        <h2 id="end-follow">{newsletter.enabled ? 'By email' : 'Follow'}</h2>
+        {newsletter.enabled ? (
+          <div class="sub">
+            <p>{newsletter.blurb}</p>
+            <form action={newsletter.action} method="post" target="_blank">
+              <label class="field">
+                Email
+                <input type="email" name="email" autocomplete="email" required />
+              </label>
+              <button class="btn" type="submit">
+                Subscribe
+              </button>
+            </form>
+          </div>
+        ) : (
+          <div class="sub">
+            <p>New essays and notes arrive by RSS. Add the feed to any reader.</p>
+            <a class="more" href="/rss.xml">
+              RSS feed
+            </a>
+          </div>
+        )}
+      </section>
+    )
+  }
 
   {
     comments.enabled && (

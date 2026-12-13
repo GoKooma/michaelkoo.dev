@@ -32,7 +32,8 @@
     "gtagId": "G-V3LSX882Z9"
   },
   "writing": {
-    "showFrom": 3
+    "showFrom": 3,
+    "rss": false
   },
   "hero": {
     "graph": {

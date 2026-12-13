@@ -16,20 +16,53 @@ This is the most common way a correct system does the wrong thing. Every layer b
 
 A request can fail after the server has done the work. The charge succeeds, the response is lost on the way back, and the client sees a timeout. From the client's side, retrying is the only reasonable move. From the server's side, the second request looks exactly like a new order.<Ref n={1} />
 
-<Sidenote n={1}>Stripe made the `Idempotency-Key` header familiar; the IETF HTTP API working group has a draft that standardises it.</Sidenote>
+<Sidenote n={1}>
+  Stripe made the `Idempotency-Key` header familiar; the IETF HTTP API working group has a draft
+  that standardises it.
+</Sidenote>
 
-<Figure wide caption="The response is lost, the browser retries with the same key, and the API returns the stored result instead of charging again.">
+<Figure
+  wide
+  caption="The response is lost, the browser retries with the same key, and the API returns the stored result instead of charging again."
+>
   <Sequence
     label="Sequence: the browser posts an order with key k7f2, the API charges the payment provider, the response is lost, the browser retries with the same key, and the API returns the stored result without charging again."
     actors={['Browser', 'Orders API', 'Payments']}
     shortActors={['Browser', 'API', 'Payments']}
     steps={[
       { from: 0, to: 1, label: 'POST /orders · Idempotency-Key: k7f2', short: 'POST · key k7f2' },
-      { from: 1, to: 2, label: 'charge · key k7f2', short: 'charge · k7f2', mark: 'open', markAt: 1 },
+      {
+        from: 1,
+        to: 2,
+        label: 'charge · key k7f2',
+        short: 'charge · k7f2',
+        mark: 'open',
+        markAt: 1,
+      },
       { from: 2, to: 1, label: 'charged' },
-      { from: 1, to: 0, label: '201 Created · lost on the way back', short: '201 · lost', kind: 'lost' },
-      { from: 0, to: 1, label: 'retry · same key k7f2', short: 'retry · same key', kind: 'accent', mark: 'filled', markAt: 1 },
-      { from: 1, to: 0, label: 'stored 201 · no second charge', short: 'stored 201', kind: 'accent' },
+      {
+        from: 1,
+        to: 0,
+        label: '201 Created · lost on the way back',
+        short: '201 · lost',
+        kind: 'lost',
+      },
+      {
+        from: 0,
+        to: 1,
+        label: 'retry · same key k7f2',
+        short: 'retry · same key',
+        kind: 'accent',
+        mark: 'filled',
+        markAt: 1,
+      },
+      {
+        from: 1,
+        to: 0,
+        label: 'stored 201 · no second charge',
+        short: 'stored 201',
+        kind: 'accent',
+      },
     ]}
   />
 </Figure>
@@ -59,19 +92,24 @@ export async function createOrder(req: Request) {
 
 Two details matter more than the lookup itself. The claim has to be atomic, through a unique constraint or a conditional write, or two concurrent requests both see "no key" and both charge. And the key goes down to the payment provider too, so the protection holds even if our own record is lost.<Ref n={2} />
 
-<Sidenote n={2}>`replay()` answers 409 while the first request is still running, and 422 if the same key arrives with a different body.</Sidenote>
+<Sidenote n={2}>
+  `replay()` answers 409 while the first request is still running, and 422 if the same key arrives
+  with a different body.
+</Sidenote>
 
 ### Where the key comes from
 
-| Source                    | Good at               | Watch out for                       |
-| ------------------------- | --------------------- | ----------------------------------- |
-| Client UUID per attempt   | Retries of one click  | A second tab makes a second key     |
-| Hash of the request body  | Accidental duplicates | Two real, identical orders collide  |
-| Server token on page load | Double submits        | One extra round trip                |
+| Source                    | Good at               | Watch out for                      |
+| ------------------------- | --------------------- | ---------------------------------- |
+| Client UUID per attempt   | Retries of one click  | A second tab makes a second key    |
+| Hash of the request body  | Accidental duplicates | Two real, identical orders collide |
+| Server token on page load | Double submits        | One extra round trip               |
 
 We chose a client UUID minted when the form renders, with a 24-hour expiry on stored keys. That covers every retry we actually saw without blocking a customer who really does buy the same thing twice.
 
-<Pull quiet="It's a promise about an intent, and someone has to name the intent.">Idempotency isn't a property of an endpoint.</Pull>
+<Pull quiet="It's a promise about an intent, and someone has to name the intent.">
+  Idempotency isn't a property of an endpoint.
+</Pull>
 
 ## What I'd do again
 

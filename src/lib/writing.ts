@@ -14,7 +14,7 @@ export async function getPosts(): Promise<Post[]> {
 }
 
 /** Whether Writing is shown on the home page and in the nav: once `writing.showFrom` posts are
- *  live in this build (drafts count in dev and previews). Posts, /writing/ and RSS exist regardless. */
+ *  live in this build (drafts count in dev and previews). Posts and /writing/ exist regardless. */
 export async function writingShown(): Promise<boolean> {
   return (await getPosts()).length >= settings.writing.showFrom
 }

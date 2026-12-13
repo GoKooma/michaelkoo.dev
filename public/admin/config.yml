@@ -197,7 +197,12 @@ collections:
                 value_type: int
                 min: 1
                 max: 50
-                hint: The Writing section on the home page and the Writing link in the nav appear once this many posts are published. Each post, /writing/ and RSS work from the first post.
+                hint: The Writing section on the home page and the Writing link in the nav appear once this many posts are published. Each post and /writing/ work from the first post.
+              - name: rss
+                label: RSS feed
+                widget: boolean
+                default: false
+                hint: Publish /rss.xml and show RSS links. Readers get new posts whenever they appear, with no schedule implied.
           - name: hero
             label: Hero animation (advanced)
             widget: object

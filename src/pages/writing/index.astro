@@ -1,4 +1,5 @@
 ---
+import { settings } from '../../lib/settings'
 import Base from '../../layouts/Base.astro'
 import EntryList, { type Entry } from '../../components/EntryList.astro'
 import {
@@ -38,7 +39,13 @@ const byYear = years.map(year => ({
   <section class="wall intro">
     <h1>Writing</h1>
     <p>Essays go deep on one idea. Notes are short things I learned and want to remember.</p>
-    <a class="more" href="/rss.xml">RSS feed</a>
+    {
+      settings.writing.rss && (
+        <a class="more" href="/rss.xml">
+          RSS feed
+        </a>
+      )
+    }
   </section>
 
   {

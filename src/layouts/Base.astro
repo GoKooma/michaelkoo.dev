@@ -44,12 +44,16 @@ const gtag = import.meta.env.PROD ? settings.analytics.gtagId : ''
     {published && <meta property="article:published_time" content={published.toISOString()} />}
     <meta name="twitter:card" content="summary" />
     <link rel="icon" type="image/png" href="/favicon.png" />
-    <link
-      rel="alternate"
-      type="application/rss+xml"
-      title={`${settings.name} · Writing`}
-      href="/rss.xml"
-    />
+    {
+      settings.writing.rss && (
+        <link
+          rel="alternate"
+          type="application/rss+xml"
+          title={`${settings.name} · Writing`}
+          href="/rss.xml"
+        />
+      )
+    }
     <link rel="sitemap" href="/sitemap-index.xml" />
 
     <!-- The wall follows the visitor's day: set the scheme before the first paint. -->
