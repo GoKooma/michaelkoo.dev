@@ -2,9 +2,13 @@ import { getCollection, type CollectionEntry } from 'astro:content'
 
 export type Post = CollectionEntry<'writing'>
 
-/** Published posts, newest first. Drafts appear only in `npm run dev`. */
+/** Netlify sets CONTEXT; drafts show in deploy previews and branch deploys, never in production. */
+const previewBuild = ['deploy-preview', 'branch-deploy'].includes(process.env.CONTEXT ?? '')
+const showDrafts = import.meta.env.DEV || previewBuild
+
+/** Posts, newest first. Drafts appear in `npm run dev` and Netlify previews (marked "Draft"). */
 export async function getPosts(): Promise<Post[]> {
-  const posts = await getCollection('writing', ({ data }) => import.meta.env.DEV || !data.draft)
+  const posts = await getCollection('writing', ({ data }) => showDrafts || !data.draft)
   return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
 }
 

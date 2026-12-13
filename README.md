@@ -35,7 +35,7 @@ title: What a checkout page taught me about idempotency
 description: One sentence under the title and in lists. Essays only.
 date: 2026-11-24
 kind: essay # or note
-draft: true # visible in npm run dev, left out of the built site and RSS
+draft: true # visible in npm run dev and Netlify deploy previews; left out of the live site and RSS
 ---
 ```
 
