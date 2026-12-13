@@ -17,4 +17,15 @@ const a = { path: '/orders' } as Route
 const b = { path: '/orders' } satisfies Route
 ```
 
+```mermaid
+flowchart TD
+  value["{ path: '/orders' }"] --> as["as Route"]
+  value --> sat["satisfies Route"]
+  as --> trusted["Compiles, auth still missing"]
+  sat --> check{"Matches Route?"}
+  check -- yes --> keep["Keeps the inferred type"]
+  check -- no --> error["Compile error"]
+  class keep accent
+```
+
 Reach for `satisfies` on config objects and lookup tables. Keep `as` for the rare case where you know more than the compiler, such as narrowing a parsed JSON value you have already validated.

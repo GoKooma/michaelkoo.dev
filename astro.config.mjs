@@ -51,6 +51,8 @@ export default defineConfig({
   trailingSlash: 'ignore',
   integrations: [mdx(), sitemap()],
   markdown: {
+    /* Mermaid blocks skip highlighting; src/scripts/diagrams.ts draws them in the browser. */
+    syntaxHighlight: { type: 'shiki', excludeLangs: ['mermaid', 'math'] },
     shikiConfig: {
       theme: aperture,
       wrap: false,

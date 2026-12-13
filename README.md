@@ -46,6 +46,7 @@ draft: true # visible in npm run dev, left out of the built site and RSS
   - `<Figure caption="…" wide>…</Figure>` for diagrams and images.
   - `<Pull quiet="the muted half.">The ink half.</Pull>`, at most once per essay.
 - `src/components/diagrams/Sequence.astro` draws sequence diagrams; see the idempotency draft for an example.
+- A ` ```mermaid ` block, in `.md` or `.mdx`, is drawn as a diagram in the Aperture colours and redrawn at the day/night switch (`src/scripts/diagrams.ts`; see the `satisfies` note). Add `class <nodeId> accent` to light the one node that matters. Mermaid loads only on pages that have a diagram. Use it for quick flows and sequences; draw the diagram an essay hangs on with `Sequence` or a `<Figure>`.
 
 ## Changing the look
 

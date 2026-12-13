@@ -90,6 +90,7 @@ const firstSection = contents[0]?.slug
 
 <script>
   import '../scripts/post'
+  import '../scripts/diagrams'
 </script>
 
 <style is:global>
@@ -288,6 +289,36 @@ const firstSection = contents[0]?.slug
   }
   .code code {
     font: inherit;
+  }
+
+  /* diagrams (src/scripts/diagrams.ts); the source shows as plain text until drawn */
+  .prose pre:has(> code.language-mermaid) {
+    margin-inline: 0;
+    margin-bottom: 0;
+    padding: 1.1rem;
+    overflow-x: auto;
+    font: 400 0.86rem/1.7 var(--f-mono);
+    color: var(--muted);
+    background: var(--ground-deep);
+    border-top: 1px solid var(--line);
+  }
+  .diagram {
+    margin-inline: 0;
+    margin-bottom: 0;
+    padding-block: 0.6rem;
+    overflow-x: auto;
+  }
+  .diagram svg {
+    display: block;
+    height: auto;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+  /* on phones, wide diagrams keep readable text and scroll sideways, like code */
+  @media (max-width: 600px) {
+    .diagram svg {
+      min-width: min(var(--natural, 0px), 520px);
+    }
   }
 
   /* tables */
