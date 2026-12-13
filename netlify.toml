@@ -4,3 +4,6 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  # Left over from the Gatsby site: Netlify still runs its Gatsby plugin, which fails on Astro.
+  # Removing "Essential Gatsby" from the site's plugins in Netlify makes this line unnecessary.
+  NETLIFY_SKIP_GATSBY_BUILD_PLUGIN = "true"
