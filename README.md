@@ -20,7 +20,7 @@ npm run preview  # serves dist/
 | `src/settings/site.json`          | Name, tagline, day/night themes, hero animation numbers, links, contact form, newsletter and comments switches. Checked at build time by `src/lib/settings.ts`. |
 | `design/tokens.json`              | Colours for all four schemes, type and spacing. `src/lib/theme.ts` turns it into CSS, so the site, DESIGN.md and the design system share one source.            |
 | `src/content/writing/`            | Posts, one `.md` or `.mdx` file each.                                                                                                                           |
-| `src/data/work.json`              | Projects in the Work room.                                                                                                                                      |
+| `src/settings/*.json`             | Site settings, About text, Work projects (edited in the CMS).                                                                                                   |
 | `src/pages/`                      | Routes: `/`, `/about`, `/writing`, `/writing/<post>`, `/contact`, `/rss.xml` (when on), 404.                                                                    |
 | `src/components/`, `src/layouts/` | Hero, Room, EntryList, post layout and MDX pieces.                                                                                                              |
 | `src/scripts/hero.ts`             | The Dijkstra animation.                                                                                                                                         |
@@ -50,20 +50,20 @@ draft: true # visible in npm run dev and Netlify deploy previews; left out of th
 
 ## Editing in the browser
 
-[Sveltia CMS](https://github.com/sveltia/sveltia-cms) runs at `/admin/` and edits posts and `src/settings/site.json`. Saving commits straight to `main`, and Netlify rebuilds the live site.
+[Sveltia CMS](https://github.com/sveltia/sveltia-cms) runs at `/admin/` and edits posts and the files in `src/settings/`. On the live site, saving commits to `main` and Netlify rebuilds it. On a deploy preview, the editor works on that pull request's branch instead, and each save rebuilds the preview.
 
 - **Sign in:** either set up GitHub sign-in in Netlify once (below), or choose "Sign in with token" and paste a GitHub [fine-grained token](https://github.com/settings/personal-access-tokens/new) limited to this repository with Contents read and write.
 - **On your own machine:** run `npm run dev`, open `http://localhost:4321/admin/index.html` in Chrome or Edge, and choose "Work with Local Repository". Edits are saved to your files; commit them as usual.
-- **Collections:** "Posts" (`.md`) has the rich text editor; "Posts (MDX)" edits the source directly so components stay intact; "Settings › Site" holds the name, tagline, links, light times and hero tuning.
+- **Collections:** "Posts" (`.md`) has the rich text editor; "Posts (MDX)" edits the source directly so components stay intact; "Settings › Site" holds the name, tagline, links, light times and hero tuning; "Settings › About" the About text on the home page and the About page; "Settings › Work" the projects on the home page.
 - **New posts start as drafts.** Turn Draft off to publish. The home page's Writing section and the nav link appear once 3 posts are published (Settings › Site › Writing); until then each post still has its own shareable URL. The RSS feed is off until you turn on Settings › Site › Writing › RSS feed.
 - **Images** uploaded in the editor go to `public/images/writing/`.
-- `public/admin/config.yml` mirrors `src/content.config.ts` and `src/lib/settings.ts`; change them together. To update Sveltia, change the version in `public/admin/index.html`.
+- `src/cms/config.yml` (served at `/admin/config.yml` by `src/pages/admin/config.yml.ts`, which adds the preview branch) mirrors `src/content.config.ts`, `src/lib/settings.ts` and `src/lib/pages.ts`; change them together. To update Sveltia, change the version in `public/admin/index.html`.
 
 GitHub sign-in through Netlify, once:
 
 1. On GitHub, create an OAuth app (Settings › Developer settings › OAuth Apps) with the callback URL `https://api.netlify.com/auth/done`, or reuse the one made for the Penn Dental site (same callback URL), then generate a client secret.
 2. In Netlify, open this site's Site configuration › Access & security › OAuth, install the GitHub provider, and paste the app's client ID and secret.
-3. Open `/admin/` and choose "Sign in with GitHub". `site_domain` in `config.yml` makes this work on deploy previews too.
+3. Open `/admin/` and choose "Sign in with GitHub". `site_domain` in `src/cms/config.yml` makes this work on deploy previews too.
 
 ## Changing the look
 

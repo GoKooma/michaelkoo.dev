@@ -1,0 +1,27 @@
+{
+  "home": {
+    "statement": "I start the day with a latte and end it, when I can, with a few rallies on a tennis court.",
+    "quiet": "Evenings are for walks with my wife Elisha and our dog Churri, and the Palos Verdes coast is where I go when I need quiet. I played cello from second grade through high school, fenced as a teenager, and still mean to go back to both."
+  },
+  "rooms": [
+    {
+      "label": "Days",
+      "statement": "I start the day with a latte and end it, when I can, with a few rallies on a tennis court.",
+      "quiet": "Evenings are for walks with my wife Elisha and our dog Churri, and the Palos Verdes coast is where I go when I need quiet."
+    },
+    {
+      "label": "Before",
+      "statement": "I played cello from second grade through high school and fenced as a teenager.",
+      "quiet": "I still mean to go back to both."
+    },
+    {
+      "label": "Work",
+      "statement": "I'm a software engineer at Amazon.",
+      "quiet": "I studied at USC, where my senior project was a gut-health monitoring device. Here I write about building systems that stay simple as they grow.",
+      "link": {
+        "label": "Selected work",
+        "href": "/#work"
+      }
+    }
+  ]
+}

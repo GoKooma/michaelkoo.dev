@@ -4,7 +4,7 @@ import Hero from '../components/Hero.astro'
 import Room from '../components/Room.astro'
 import EntryList, { type Entry } from '../components/EntryList.astro'
 import Closing from '../components/Closing.astro'
-import work from '../data/work.json'
+import { aboutPage, workList } from '../lib/pages'
 import {
   getPosts,
   formatDate,
@@ -26,7 +26,7 @@ const writing: Entry[] = posts.map(p => ({
   aside: `${kindLabel(p.data.kind)} · ${readingMinutes(p.body)} min`,
   note: p.data.kind === 'note',
 }))
-const projects: Entry[] = work.map(w => ({
+const projects: Entry[] = workList.map(w => ({
   href: w.href,
   title: w.title,
   lead: w.kind,
@@ -41,11 +41,8 @@ const projects: Entry[] = work.map(w => ({
 
   <Room label="About" id="about">
     <p class="statement">
-      I start the day with a latte and end it, when I can, with a few rallies on a tennis court. <span
-        >Evenings are for walks with my wife Elisha and our dog Churri, and the Palos Verdes coast
-        is where I go when I need quiet. I played cello from second grade through high school,
-        fenced as a teenager, and still mean to go back to both.</span
-      >
+      {aboutPage.home.statement}{' '}
+      {aboutPage.home.quiet && <span>{aboutPage.home.quiet}</span>}
     </p>
     <a class="more" href="/about/">More about me</a>
   </Room>

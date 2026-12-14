@@ -1,12 +1,13 @@
 # Sveltia CMS: https://github.com/sveltia/sveltia-cms
-# Edits commit straight to main, and Netlify rebuilds the site.
-# Fields mirror src/content.config.ts (posts) and src/lib/settings.ts (site settings);
-# keep them in step when either changes.
+# Served at /admin/config.yml by src/pages/admin/config.yml.ts, which adds `branch` for deploy previews:
+# on a preview, edits commit to that pull request's branch; on the live site, to the default branch (main),
+# and Netlify rebuilds. Don't add `branch` here.
+# Fields mirror src/content.config.ts (posts), src/lib/settings.ts (site.json) and src/lib/pages.ts
+# (about.json, work.json); keep them in step when either changes.
 
 backend:
   name: github
   repo: GoKooma/michaelkoo.dev
-  branch: main
   # Sign-in: Netlify's built-in GitHub OAuth provider (the default base_url, https://api.netlify.com),
   # set up in Netlify → Site configuration → Access & security → OAuth → GitHub; or a GitHub access token.
   # site_domain names the Netlify site for sign-in, so it also works on deploy-preview addresses.
@@ -116,6 +117,83 @@ collections:
   - name: settings
     label: Settings
     files:
+      - name: about
+        label: About
+        file: src/settings/about.json
+        format: json
+        fields:
+          - name: home
+            label: Home page
+            widget: object
+            hint: The About section on the home page.
+            fields:
+              - name: statement
+                label: Statement
+                widget: text
+                hint: The first sentence, in full ink.
+              - name: quiet
+                label: Continued
+                widget: text
+                required: false
+                hint: The rest, in the muted tone.
+          - name: rooms
+            label: About page
+            label_singular: Section
+            widget: list
+            min: 1
+            summary: '{{label}}'
+            hint: Each section of the About page, top to bottom. The tagline above them is under Site.
+            fields:
+              - {
+                  name: label,
+                  label: Label,
+                  widget: string,
+                  hint: 'The small capitals on the left, e.g. Days.',
+                }
+              - name: statement
+                label: Statement
+                widget: text
+                hint: The first sentence, in full ink.
+              - name: quiet
+                label: Continued
+                widget: text
+                required: false
+                hint: The rest, in the muted tone.
+              - name: link
+                label: Link
+                widget: object
+                required: false
+                collapsed: true
+                fields:
+                  - { name: label, label: Text, widget: string }
+                  - {
+                      name: href,
+                      label: URL,
+                      widget: string,
+                      hint: 'A path like /#work or a full URL.',
+                    }
+      - name: work
+        label: Work
+        file: src/settings/work.json
+        format: json
+        fields:
+          - name: projects
+            label: Projects
+            label_singular: Project
+            widget: list
+            summary: '{{title}} · {{kind}}'
+            hint: The Work section on the home page, top to bottom.
+            fields:
+              - { name: title, label: Title, widget: string }
+              - {
+                  name: kind,
+                  label: Kind,
+                  widget: string,
+                  hint: 'The small label on the left, e.g. Website, Hackathon, USC.',
+                }
+              - { name: summary, label: Summary, widget: text, required: false }
+              - { name: href, label: URL, widget: string }
+              - { name: action, label: Link text, widget: string, hint: 'e.g. Visit, Demo.' }
       - name: site
         label: Site
         file: src/settings/site.json
