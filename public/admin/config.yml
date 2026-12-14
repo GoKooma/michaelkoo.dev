@@ -7,7 +7,10 @@ backend:
   name: github
   repo: GoKooma/michaelkoo.dev
   branch: main
-  # Sign-in: Netlify's GitHub OAuth (set up in the Netlify dashboard), or a GitHub access token.
+  # Sign-in: Netlify's built-in GitHub OAuth provider (the default base_url, https://api.netlify.com),
+  # set up in Netlify → Site configuration → Access & security → OAuth → GitHub; or a GitHub access token.
+  # site_domain names the Netlify site for sign-in, so it also works on deploy-preview addresses.
+  site_domain: michaelkoo.netlify.app
 
 site_url: https://michaelkoo.dev
 

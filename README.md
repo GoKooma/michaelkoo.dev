@@ -61,8 +61,9 @@ draft: true # visible in npm run dev and Netlify deploy previews; left out of th
 
 GitHub sign-in through Netlify, once:
 
-1. On GitHub, create an OAuth app (Settings › Developer settings › OAuth Apps) with the callback URL `https://api.netlify.com/auth/done`.
-2. In Netlify, open the site's Access & security › OAuth, install a GitHub provider, and paste the app's client ID and secret.
+1. On GitHub, create an OAuth app (Settings › Developer settings › OAuth Apps) with the callback URL `https://api.netlify.com/auth/done`, or reuse the one made for the Penn Dental site (same callback URL), then generate a client secret.
+2. In Netlify, open this site's Site configuration › Access & security › OAuth, install the GitHub provider, and paste the app's client ID and secret.
+3. Open `/admin/` and choose "Sign in with GitHub". `site_domain` in `config.yml` makes this work on deploy previews too.
 
 ## Changing the look
 

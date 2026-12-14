@@ -7,7 +7,16 @@
     <title>Editor · Michael Koo</title>
   </head>
   <body>
-    <!-- Sveltia CMS reads ./config.yml. To update, change the version here (see README › Editing in the browser). -->
-    <script src="https://unpkg.com/@sveltia/cms@5.7.5/dist/sveltia-cms.js"></script>
+    <!--
+      Sveltia CMS reads ./config.yml. Pinned, with an integrity hash: if unpkg ever served different code, the
+      browser refuses to run it. To upgrade, change the version and the hash together. The hash is of
+      dist/sveltia-cms.js in that npm version:
+        npm pack @sveltia/cms@VERSION && tar -xzOf sveltia-cms-VERSION.tgz package/dist/sveltia-cms.js | openssl dgst -sha384 -binary | openssl base64 -A
+    -->
+    <script
+      src="https://unpkg.com/@sveltia/cms@5.7.5/dist/sveltia-cms.js"
+      integrity="sha384-MGjGSamA+FBKp+j3i0THLxrF/yTkpL5pZ7TWAAkrc5wa34K0eVqVM2i+n3YAId6U"
+      crossorigin="anonymous"
+    ></script>
   </body>
 </html>
