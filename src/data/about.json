@@ -12,8 +12,8 @@
     },
     {
       "label": "Work",
-      "statement": "I'm a software engineer at Amazon.",
-      "quiet": "I studied at USC, where my senior project was a gut-health monitoring device. Here I write about building systems that stay simple as they grow.",
+      "statement": "I studied at USC, where my senior project was a gut-health monitoring device.",
+      "quiet": "A few things I've built since are below.",
       "link": {
         "label": "Selected work",
         "href": "/#work"
