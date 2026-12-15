@@ -7,11 +7,11 @@
     },
     {
       "label": "Before",
-      "statement": "I played cello from second grade through high school and fenced as a teenager.",
-      "quiet": "I still mean to go back to both."
+      "statement": "I served in the army as an IT specialist before my professional career started.",
+      "quiet": "I had no idea I would be going a level deeper with computers to become a software engineer back then."
     },
     {
-      "label": "Work",
+      "label": "Projects",
       "statement": "I studied at USC, where my senior project was a gut-health monitoring device.",
       "quiet": "A few things I've built since are below.",
       "link": {
