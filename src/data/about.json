@@ -7,13 +7,13 @@
     },
     {
       "label": "Before",
-      "statement": "I served in the army as an IT specialist before my professional career started.",
-      "quiet": "I had no idea I would be going a level deeper with computers to become a software engineer back then."
+      "statement": "I served in the army as an IT specialist.",
+      "quiet": "I had no idea then that I'd go one level deeper and become a software engineer."
     },
     {
-      "label": "Projects",
-      "statement": "I studied Biomedical Engineering at USC, where my senior project was a gut-health monitoring device. This project exposed me to my first web application project.",
-      "quiet": "Then, a few things I've built since are below.",
+      "label": "School",
+      "statement": "I studied Biomedical Engineering at USC, where my senior project, a gut-health monitoring device, led me to build my first web app.",
+      "quiet": "A few things I've built since are below.",
       "link": {
         "label": "Selected work",
         "href": "/#work"
