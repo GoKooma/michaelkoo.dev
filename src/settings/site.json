@@ -1,7 +1,7 @@
 {
   "name": "Michael Koo",
-  "tagline": "Software engineer at Amazon. I write about building systems that stay simple as they grow.",
-  "description": "Michael Koo is a software engineer at Amazon. Essays and notes on building systems that stay simple as they grow.",
+  "tagline": "Software engineer at Amazon, writing down what I learn along the way. I like building things for people I love.",
+  "description": "Michael Koo is a software engineer at Amazon. He likes building things for people around him",
   "url": "https://michaelkoo.dev",
   "theme": {
     "day": "espresso",
@@ -18,15 +18,10 @@
   },
   "newsletter": {
     "enabled": false,
-    "action": "",
     "blurb": "New essays and notes, about once a month."
   },
   "comments": {
-    "enabled": false,
-    "repo": "",
-    "repoId": "",
-    "category": "",
-    "categoryId": ""
+    "enabled": false
   },
   "analytics": {
     "gtagId": "G-V3LSX882Z9"
