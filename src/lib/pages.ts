@@ -10,8 +10,8 @@ import workRaw from '../settings/work.json'
 /** A statement: the first sentence in ink, the rest (optional) in the muted tone. */
 const statement = { statement: z.string().min(1), quiet: z.string().default('') }
 
+/** The first room also stands in for the About section on the home page. */
 const about = z.object({
-  home: z.object(statement),
   rooms: z
     .array(
       z.object({

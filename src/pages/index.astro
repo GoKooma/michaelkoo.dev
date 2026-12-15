@@ -41,8 +41,8 @@ const projects: Entry[] = workList.map(w => ({
 
   <Room label="About" id="about">
     <p class="statement">
-      {aboutPage.home.statement}{' '}
-      {aboutPage.home.quiet && <span>{aboutPage.home.quiet}</span>}
+      {aboutPage.rooms[0].statement}{' '}
+      {aboutPage.rooms[0].quiet && <span>{aboutPage.rooms[0].quiet}</span>}
     </p>
     <a class="more" href="/about/">More about me</a>
   </Room>

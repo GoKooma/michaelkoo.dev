@@ -122,27 +122,13 @@ collections:
         file: src/settings/about.json
         format: json
         fields:
-          - name: home
-            label: Home page
-            widget: object
-            hint: The About section on the home page.
-            fields:
-              - name: statement
-                label: Statement
-                widget: text
-                hint: The first sentence, in full ink.
-              - name: quiet
-                label: Continued
-                widget: text
-                required: false
-                hint: The rest, in the muted tone.
           - name: rooms
             label: About page
             label_singular: Section
             widget: list
             min: 1
             summary: '{{label}}'
-            hint: Each section of the About page, top to bottom. The tagline above them is under Site.
+            hint: Each section of the About page, top to bottom. The first one also appears on the home page. The tagline above them is under Site.
             fields:
               - {
                   name: label,
