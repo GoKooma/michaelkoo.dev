@@ -1,7 +1,7 @@
 ---
-/** After the prose: keep reading, then email or RSS, then comments. Sections switch on from src/settings/site.json. */
+/** After the prose: keep reading, then email or RSS, then comments. Sections switch on from src/data/settings.json. */
 import EntryList, { type Entry } from './EntryList.astro'
-import { settings } from '../lib/settings'
+import { settings } from '../lib/data'
 import { postUrl, type Post } from '../lib/writing'
 
 interface Props {

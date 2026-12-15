@@ -4,9 +4,9 @@
  * While searching, the best-known route to every settled node glows softly. The moment B is
  * settled, A and B pulse together, the shortest path brightens to full and the rest of the
  * tree steps back. Then the graph holds, fades and is rebuilt. Every number comes from
- * src/settings/site.json (hero), so the lines can be tuned without touching this file.
+ * src/data/settings.json (hero), so the lines can be tuned without touching this file.
  */
-import type { HeroSettings } from '../lib/settings'
+import type { HeroSettings } from '../lib/data'
 
 type RGB = [number, number, number]
 type Edge = { a: number; b: number; key: string }

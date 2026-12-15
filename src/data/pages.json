@@ -1,0 +1,12 @@
+{
+  "writing": {
+    "intro": "Essays go deep on one idea. Notes are short things I learned and want to remember.",
+    "description": "Essays and notes on building systems that stay simple as they grow."
+  },
+  "contact": {
+    "heading": "Say hello.",
+    "intro": "A question about something I wrote, a project, or just hello. I read everything and reply when I can.",
+    "sent": "Thank you. Your message is on its way, and I will reply to the email you gave.",
+    "failed": "The message did not go through. Please try again in a moment."
+  }
+}

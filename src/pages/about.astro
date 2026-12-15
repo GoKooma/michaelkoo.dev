@@ -2,18 +2,17 @@
 import Base from '../layouts/Base.astro'
 import Room from '../components/Room.astro'
 import Closing from '../components/Closing.astro'
-import { settings } from '../lib/settings'
-import { aboutPage, slugify } from '../lib/pages'
+import { about, profile, slugify } from '../lib/data'
 ---
 
-<Base title="About" description={`About ${settings.name}.`} current="about">
+<Base title="About" description={`About ${profile.name}.`} current="about">
   <section class="wall intro">
     <h1>About</h1>
-    <p>{settings.tagline}</p>
+    <p>{profile.tagline}</p>
   </section>
 
   {
-    aboutPage.rooms.map(room => (
+    about.sections.map(room => (
       <Room label={room.label} id={slugify(room.label)}>
         <p class="statement">
           {room.statement} {room.quiet && <span>{room.quiet}</span>}

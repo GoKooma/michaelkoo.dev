@@ -1,5 +1,5 @@
 ---
-import { settings } from '../../lib/settings'
+import { pages, settings } from '../../lib/data'
 import Base from '../../layouts/Base.astro'
 import EntryList, { type Entry } from '../../components/EntryList.astro'
 import {
@@ -31,14 +31,10 @@ const byYear = years.map(year => ({
 }))
 ---
 
-<Base
-  title="Writing"
-  description="Essays and notes on building systems that stay simple as they grow."
-  current="writing"
->
+<Base title="Writing" description={pages.writing.description} current="writing">
   <section class="wall intro">
     <h1>Writing</h1>
-    <p>Essays go deep on one idea. Notes are short things I learned and want to remember.</p>
+    <p>{pages.writing.intro}</p>
     {
       settings.writing.rss && (
         <a class="more" href="/rss.xml">

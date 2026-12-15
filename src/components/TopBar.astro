@@ -1,5 +1,5 @@
 ---
-import { settings } from '../lib/settings'
+import { profile } from '../lib/data'
 import { writingShown } from '../lib/writing'
 
 interface Props {
@@ -15,7 +15,7 @@ const items = [
 ---
 
 <div class="top">
-  <a class="mark" href="/">{settings.name}</a>
+  <a class="mark" href="/">{profile.name}</a>
   <nav aria-label="Primary">
     <ul>
       {

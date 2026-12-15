@@ -15,15 +15,14 @@ npm run preview  # serves dist/
 
 ## Where things live
 
-| Path                              | What                                                                                                                                                            |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/settings/site.json`          | Name, tagline, day/night themes, hero animation numbers, links, contact form, newsletter and comments switches. Checked at build time by `src/lib/settings.ts`. |
-| `design/tokens.json`              | Colours for all four schemes, type and spacing. `src/lib/theme.ts` turns it into CSS, so the site, DESIGN.md and the design system share one source.            |
-| `src/content/writing/`            | Posts, one `.md` or `.mdx` file each.                                                                                                                           |
-| `src/settings/*.json`             | Site settings, About text, Work projects (edited in the CMS).                                                                                                   |
-| `src/pages/`                      | Routes: `/`, `/about`, `/writing`, `/writing/<post>`, `/contact`, `/rss.xml` (when on), 404.                                                                    |
-| `src/components/`, `src/layouts/` | Hero, Room, EntryList, post layout and MDX pieces.                                                                                                              |
-| `src/scripts/hero.ts`             | The Dijkstra animation.                                                                                                                                         |
+| Path                              | What                                                                                                                                                 |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/data/*.json`                 | Everything editable besides posts, one file per subject (below). Checked at build time by `src/lib/data.ts`.                                         |
+| `design/tokens.json`              | Colours for all four schemes, type and spacing. `src/lib/theme.ts` turns it into CSS, so the site, DESIGN.md and the design system share one source. |
+| `src/content/writing/`            | Posts, one `.md` or `.mdx` file each.                                                                                                                |
+| `src/pages/`                      | Routes: `/`, `/about`, `/writing`, `/writing/<post>`, `/contact`, `/rss.xml` (when on), 404.                                                         |
+| `src/components/`, `src/layouts/` | Hero, Room, EntryList, post layout and MDX pieces.                                                                                                   |
+| `src/scripts/hero.ts`             | The Dijkstra animation.                                                                                                                              |
 
 ## Writing a post
 
@@ -48,16 +47,29 @@ draft: true # visible in npm run dev and Netlify deploy previews; left out of th
 - `src/components/diagrams/Sequence.astro` draws sequence diagrams; see the idempotency draft for an example.
 - A ` ```mermaid ` block, in `.md` or `.mdx`, is drawn as a diagram in the Aperture colours and redrawn at the day/night switch (`src/scripts/diagrams.ts`; see the `satisfies` note). Add `class <nodeId> accent` to light the one node that matters. Mermaid loads only on pages that have a diagram. Use it for quick flows and sequences; draw the diagram an essay hangs on with `Sequence` or a `<Figure>`.
 
+## Content model
+
+Each fact lives in one file, so it's edited in one place. The CMS shows the same files under Site.
+
+| File                          | Holds                                                                                         | Shown                                                         |
+| ----------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `src/data/profile.json`       | Name, tagline, description (blank = tagline), links                                           | Hero, About intro, page titles, search previews, every footer |
+| `src/data/about.json`         | About page sections                                                                           | About page; the first section also opens the home page        |
+| `src/data/work.json`          | Projects                                                                                      | Work section on the home page                                 |
+| `src/data/pages.json`         | Writing page intro and description; Contact heading, intro and replies                        | Writing page and RSS; Contact page and the closing wall       |
+| `src/data/settings.json`      | Site URL, light, contact form, newsletter, comments, analytics, Writing switches, hero tuning | How the site behaves                                          |
+| `src/content/writing/*.md(x)` | Posts                                                                                         | Writing                                                       |
+
 ## Editing in the browser
 
-[Sveltia CMS](https://github.com/sveltia/sveltia-cms) runs at `/admin/` and edits posts and the files in `src/settings/`. On the live site, saving commits to `main` and Netlify rebuilds it. On a deploy preview, the editor works on that pull request's branch instead, and each save rebuilds the preview.
+[Sveltia CMS](https://github.com/sveltia/sveltia-cms) runs at `/admin/` and edits posts and the files in `src/data/`. On the live site, saving commits to `main` and Netlify rebuilds it. On a deploy preview, the editor works on that pull request's branch instead, and each save rebuilds the preview.
 
 - **Sign in:** either set up GitHub sign-in in Netlify once (below), or choose "Sign in with token" and paste a GitHub [fine-grained token](https://github.com/settings/personal-access-tokens/new) limited to this repository with Contents read and write.
 - **On your own machine:** run `npm run dev`, open `http://localhost:4321/admin/index.html` in Chrome or Edge, and choose "Work with Local Repository". Edits are saved to your files; commit them as usual.
-- **Collections:** "Posts" (`.md`) has the rich text editor; "Posts (MDX)" edits the source directly so components stay intact; "Settings › Site" holds the name, tagline, links, light times and hero tuning; "Settings › About" the sections of the About page (the first one is also the About text on the home page); "Settings › Work" the projects on the home page.
-- **New posts start as drafts.** Turn Draft off to publish. The home page's Writing section and the nav link appear once 3 posts are published (Settings › Site › Writing); until then each post still has its own shareable URL. The RSS feed is off until you turn on Settings › Site › Writing › RSS feed.
+- **Collections:** "Posts" (`.md`) has the rich text editor; "Posts (MDX)" edits the source directly so components stay intact; "Site" has one entry per file in `src/data/` (Profile, About, Work, Page text, Settings), as in the table above.
+- **New posts start as drafts.** Turn Draft off to publish. The home page's Writing section and the nav link appear once 3 posts are published (Site › Settings › Writing); until then each post still has its own shareable URL. The RSS feed is off until you turn on Site › Settings › Writing › RSS feed.
 - **Images** uploaded in the editor go to `public/images/writing/`.
-- `src/cms/config.yml` (served at `/admin/config.yml` by `src/pages/admin/config.yml.ts`, which adds the preview branch) mirrors `src/content.config.ts`, `src/lib/settings.ts` and `src/lib/pages.ts`; change them together. To update Sveltia, change the version in `public/admin/index.html`.
+- `src/cms/config.yml` (served at `/admin/config.yml` by `src/pages/admin/config.yml.ts`, which adds the preview branch) mirrors `src/content.config.ts` and `src/lib/data.ts`; change them together. To update Sveltia, change the version in `public/admin/index.html`.
 
 GitHub sign-in through Netlify, once:
 
@@ -67,7 +79,7 @@ GitHub sign-in through Netlify, once:
 
 ## Changing the look
 
-- **Themes:** set `theme.day` and `theme.night` in `src/settings/site.json` to `concrete` or `espresso`. `nightFrom` and `dayFrom` set when night starts and ends in the visitor's local time.
+- **Themes:** set `theme.day` and `theme.night` in `src/data/settings.json` to `concrete` or `espresso`. `nightFrom` and `dayFrom` set when night starts and ends in the visitor's local time.
 - **Hero lines and timing:** every number under `hero` in the same file. Timings are in milliseconds, alphas between 0 and 1.
 - **Colours:** edit `design/tokens.json` and the matching table in DESIGN.md together.
 

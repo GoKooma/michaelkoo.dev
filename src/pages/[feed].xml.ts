@@ -1,7 +1,7 @@
-/* /rss.xml, built only when writing.rss is on in src/settings/site.json. */
+/* /rss.xml, built only when writing.rss is on in src/data/settings.json. */
 import rss from '@astrojs/rss'
 import type { APIContext } from 'astro'
-import { settings } from '../lib/settings'
+import { pages, profile, settings } from '../lib/data'
 import { getPosts, postUrl } from '../lib/writing'
 
 export function getStaticPaths() {
@@ -11,8 +11,8 @@ export function getStaticPaths() {
 export async function GET(context: APIContext) {
   const posts = (await getPosts()).filter(p => !p.data.draft)
   return rss({
-    title: `${settings.name} · Writing`,
-    description: settings.description,
+    title: `${profile.name} · Writing`,
+    description: pages.writing.description,
     site: context.site ?? settings.url,
     items: posts.map(p => ({
       title: p.data.title,

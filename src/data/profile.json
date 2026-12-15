@@ -1,0 +1,15 @@
+{
+  "name": "Michael Koo",
+  "tagline": "Software engineer at Amazon, writing down what I learn along the way. I like building things for people around me.",
+  "description": "Michael Koo is a software engineer at Amazon. He likes building things for people around him",
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/GoKooma"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://linkedin.com/in/gokooma"
+    }
+  ]
+}

@@ -2,8 +2,8 @@
 # Served at /admin/config.yml by src/pages/admin/config.yml.ts, which adds `branch` for deploy previews:
 # on a preview, edits commit to that pull request's branch; on the live site, to the default branch (main),
 # and Netlify rebuilds. Don't add `branch` here.
-# Fields mirror src/content.config.ts (posts), src/lib/settings.ts (site.json) and src/lib/pages.ts
-# (about.json, work.json); keep them in step when either changes.
+# Fields mirror src/content.config.ts (posts) and src/lib/data.ts (the files in src/data);
+# keep them in step when either changes.
 
 backend:
   name: github
@@ -12,6 +12,12 @@ backend:
   # set up in Netlify → Site configuration → Access & security → OAuth → GitHub; or a GitHub access token.
   # site_domain names the Netlify site for sign-in, so it also works on deploy-preview addresses.
   site_domain: michaelkoo.netlify.app
+  commit_messages:
+    create: 'Add {{collection}} “{{slug}}” (CMS)'
+    update: 'Edit {{collection}} “{{slug}}” (CMS)'
+    delete: 'Delete {{collection}} “{{slug}}” (CMS)'
+    uploadMedia: 'Upload {{path}} (CMS)'
+    deleteMedia: 'Delete {{path}} (CMS)'
 
 site_url: https://michaelkoo.dev
 
@@ -114,21 +120,51 @@ collections:
         widget: markdown
         modes: [raw]
 
-  - name: settings
-    label: Settings
+  # One file per subject, so each fact is edited in one place. Mirrors src/lib/data.ts.
+  - name: site
+    label: Site
+    label_singular: Site
+    description: Your profile, the About and Work sections, page text and site settings.
     files:
-      - name: about
-        label: About
-        file: src/settings/about.json
+      # ------------------------------------------------------------ profile.json
+      - name: profile
+        label: Profile
+        file: src/data/profile.json
         format: json
         fields:
-          - name: rooms
-            label: About page
+          - { name: name, label: Name, widget: string }
+          - name: tagline
+            label: Tagline
+            widget: text
+            hint: Under your name on the home page, and at the top of the About page.
+          - name: description
+            label: Description
+            widget: text
+            required: false
+            hint: For search engines and link previews. Leave blank to use the tagline.
+          - name: links
+            label: Links
+            label_singular: Link
+            widget: list
+            summary: '{{label}}'
+            hint: On the Contact page and at the foot of the home and About pages, in this order.
+            fields:
+              - { name: label, label: Label, widget: string, hint: 'e.g. GitHub' }
+              - { name: url, label: URL, widget: string }
+
+      # ------------------------------------------------------------ about.json
+      - name: about
+        label: About
+        file: src/data/about.json
+        format: json
+        fields:
+          - name: sections
+            label: Sections
             label_singular: Section
             widget: list
             min: 1
             summary: '{{label}}'
-            hint: Each section of the About page, top to bottom. The first one also appears on the home page. The tagline above them is under Site.
+            hint: Each section of the About page, top to bottom. The first one also appears on the home page. The tagline above them is under Profile.
             fields:
               - {
                   name: label,
@@ -158,9 +194,11 @@ collections:
                       widget: string,
                       hint: 'A path like /#work or a full URL.',
                     }
+
+      # ------------------------------------------------------------ work.json
       - name: work
         label: Work
-        file: src/settings/work.json
+        file: src/data/work.json
         format: json
         fields:
           - name: projects
@@ -180,24 +218,50 @@ collections:
               - { name: summary, label: Summary, widget: text, required: false }
               - { name: href, label: URL, widget: string }
               - { name: action, label: Link text, widget: string, hint: 'e.g. Visit, Demo.' }
-      - name: site
-        label: Site
-        file: src/settings/site.json
+
+      # ------------------------------------------------------------ pages.json
+      - name: pages
+        label: Page text
+        file: src/data/pages.json
         format: json
         fields:
-          - { name: name, label: Name, widget: string }
-          - {
-              name: tagline,
-              label: Tagline,
-              widget: text,
-              hint: Under the name on the home and About pages.,
-            }
-          - {
-              name: description,
-              label: Description,
-              widget: text,
-              hint: For search engines and link previews.,
-            }
+          - name: writing
+            label: Writing page
+            widget: object
+            fields:
+              - { name: intro, label: Intro, widget: text, hint: Under the Writing heading. }
+              - name: description
+                label: Description
+                widget: text
+                hint: For search engines, link previews and the RSS feed.
+          - name: contact
+            label: Contact
+            widget: object
+            fields:
+              - name: heading
+                label: Heading
+                widget: string
+                hint: The Contact page heading, also the closing line at the foot of the home and About pages.
+              - {
+                  name: intro,
+                  label: Intro,
+                  widget: text,
+                  hint: Under the heading on the Contact page.,
+                }
+              - {
+                  name: sent,
+                  label: Message sent,
+                  widget: text,
+                  hint: Shown after the form is sent.,
+                }
+              - { name: failed, label: Message failed, widget: text, hint: Shown if sending fails. }
+
+      # ------------------------------------------------------------ settings.json
+      - name: settings
+        label: Settings
+        file: src/data/settings.json
+        format: json
+        fields:
           - { name: url, label: Site URL, widget: string }
           - name: theme
             label: Light
@@ -214,12 +278,6 @@ collections:
                 label: Day from (HH:MM)
                 widget: string
                 pattern: ['^([01]\d|2[0-3]):[0-5]\d$', 'Use 24-hour HH:MM']
-          - name: links
-            label: Links
-            widget: object
-            fields:
-              - { name: github, label: GitHub, widget: string }
-              - { name: linkedin, label: LinkedIn, widget: string }
           - name: contact
             label: Contact form
             widget: object

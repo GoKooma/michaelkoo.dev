@@ -1,5 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content'
-import { settings } from './settings'
+import { settings } from './data'
 
 export type Post = CollectionEntry<'writing'>
 

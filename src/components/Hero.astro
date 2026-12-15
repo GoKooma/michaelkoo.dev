@@ -1,7 +1,7 @@
 ---
 /** The arrival screen of the home page: Dijkstra, pressed into the wall. See DESIGN.md › HeroGraph. */
 import TopBar from './TopBar.astro'
-import { settings } from '../lib/settings'
+import { profile, settings } from '../lib/data'
 ---
 
 <header class="wall arrival">
@@ -14,8 +14,8 @@ import { settings } from '../lib/settings'
     ></canvas>
   </div>
   <div class="name">
-    <h1>{settings.name}</h1>
-    <p>{settings.tagline}</p>
+    <h1>{profile.name}</h1>
+    <p>{profile.tagline}</p>
   </div>
   <div class="foot-line">
     <span class="hud" aria-live="off">

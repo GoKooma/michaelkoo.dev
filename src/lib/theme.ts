@@ -1,5 +1,5 @@
 import tokens from '../../design/tokens.json'
-import { settings } from './settings'
+import { settings } from './data'
 
 /**
  * Builds the colour CSS from design/tokens.json, so DESIGN.md, the tokens file and the site

@@ -1,22 +1,26 @@
 ---
 import Base from '../layouts/Base.astro'
 import Room from '../components/Room.astro'
-import { settings } from '../lib/settings'
+import { elsewhere, pages, profile, settings } from '../lib/data'
 
 const action = `https://formspree.io/f/${settings.contact.formspreeId}`
 ---
 
-<Base title="Contact" description={`Send ${settings.name} a message.`} current="contact">
+<Base title="Contact" description={`Send ${profile.name} a message.`} current="contact">
   <section class="wall intro">
-    <h1>Say hello.</h1>
-    <p>
-      A question about something I wrote, a project, or just hello. I read everything and reply when
-      I can.
-    </p>
+    <h1>{pages.contact.heading}</h1>
+    <p>{pages.contact.intro}</p>
   </section>
 
   <Room label="Message" id="message">
-    <form class="contact" action={action} method="post" data-contact>
+    <form
+      class="contact"
+      action={action}
+      method="post"
+      data-contact
+      data-sent={pages.contact.sent}
+      data-failed={pages.contact.failed}
+    >
       <label class="field">
         Your email
         <input type="email" name="email" autocomplete="email" required />
@@ -40,14 +44,14 @@ const action = `https://formspree.io/f/${settings.contact.formspreeId}`
 
   <Room label="Elsewhere" id="elsewhere">
     <ul class="links elsewhere">
-      <li><a href={settings.links.github} target="_blank" rel="noopener">GitHub</a></li>
-      <li><a href={settings.links.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
       {
-        settings.writing.rss && (
+        elsewhere.map(l => (
           <li>
-            <a href="/rss.xml">RSS</a>
+            <a href={l.url} {...(l.external && { target: '_blank', rel: 'noopener' })}>
+              {l.label}
+            </a>
           </li>
-        )
+        ))
       }
     </ul>
   </Room>
@@ -70,12 +74,11 @@ const action = `https://formspree.io/f/${settings.contact.formspreeId}`
       })
       if (!res.ok) throw new Error(String(res.status))
       form.querySelectorAll('.field, button').forEach(el => ((el as HTMLElement).hidden = true))
-      status.textContent =
-        'Thank you. Your message is on its way, and I will reply to the email you gave.'
+      status.textContent = form.dataset.sent ?? ''
     } catch {
       button.disabled = false
       button.textContent = 'Send message'
-      status.textContent = 'The message did not go through. Please try again in a moment.'
+      status.textContent = form.dataset.failed ?? ''
     }
     status.hidden = false
   })
