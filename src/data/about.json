@@ -12,8 +12,8 @@
     },
     {
       "label": "Projects",
-      "statement": "I studied Biomedical engineering at USC, where my senior project was a gut-health monitoring device.",
-      "quiet": "A few things I've built since are below.",
+      "statement": "I studied Biomedical Engineering at USC, where my senior project was a gut-health monitoring device. This project exposed me to my first web application project.",
+      "quiet": "Then, a few things I've built since are below.",
       "link": {
         "label": "Selected work",
         "href": "/#work"
