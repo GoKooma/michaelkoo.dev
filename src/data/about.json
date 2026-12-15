@@ -1,0 +1,23 @@
+{
+  "sections": [
+    {
+      "label": "Days",
+      "statement": "I start the day with a latte and end it, when I can, with a few rallies on a tennis court.",
+      "quiet": "Evenings are for walks with my wife Elisha and our dog Churri, and when I need quiet, I drive out to the Palos Verdes coast."
+    },
+    {
+      "label": "Before",
+      "statement": "I served in the army as an IT specialist.",
+      "quiet": "I had no idea then that I'd go one level deeper and become a software engineer."
+    },
+    {
+      "label": "School",
+      "statement": "I studied Biomedical Engineering at USC, where my senior project, a gut-health monitoring device, led me to build my first web app.",
+      "quiet": "A few things I've built since are below.",
+      "link": {
+        "label": "Selected work",
+        "href": "/#work"
+      }
+    }
+  ]
+}

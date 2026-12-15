@@ -1,0 +1,603 @@
+# Sveltia CMS: https://github.com/sveltia/sveltia-cms
+# Served at /admin/config.yml by src/pages/admin/config.yml.ts, which adds `branch` for deploy previews:
+# on a preview, edits commit to that pull request's branch; on the live site, to the default branch (main),
+# and Netlify rebuilds. Don't add `branch` here.
+# Fields mirror src/content.config.ts (posts) and src/lib/data.ts (the files in src/data);
+# keep them in step when either changes.
+
+backend:
+  name: github
+  repo: GoKooma/michaelkoo.dev
+  # Sign-in: Netlify's built-in GitHub OAuth provider (the default base_url, https://api.netlify.com),
+  # set up in Netlify → Site configuration → Access & security → OAuth → GitHub; or a GitHub access token.
+  # site_domain names the Netlify site for sign-in, so it also works on deploy-preview addresses.
+  site_domain: michaelkoo.netlify.app
+  commit_messages:
+    create: 'Add {{collection}} “{{slug}}” (CMS)'
+    update: 'Edit {{collection}} “{{slug}}” (CMS)'
+    delete: 'Delete {{collection}} “{{slug}}” (CMS)'
+    uploadMedia: 'Upload {{path}} (CMS)'
+    deleteMedia: 'Delete {{path}} (CMS)'
+
+site_url: https://michaelkoo.dev
+
+media_folder: public/images/writing
+public_folder: /images/writing
+
+output:
+  omit_empty_optional_fields: true
+  json:
+    indent_style: space
+    indent_size: 2
+
+collections:
+  - name: posts
+    label: Posts
+    label_singular: Post
+    description: Essays and notes in Markdown. New posts start as drafts, visible only in deploy previews.
+    folder: src/content/writing
+    extension: md
+    format: frontmatter
+    create: true
+    slug: '{{slug}}'
+    preview_path: 'writing/{{slug}}/'
+    summary: "{{title}} · {{kind}} · {{date | date('YYYY.MM.DD')}}{{draft | ternary(' · draft', '')}}"
+    sortable_fields:
+      fields: [date, title]
+      default:
+        field: date
+        direction: descending
+    fields:
+      - { name: title, label: Title, widget: string }
+      - name: description
+        label: Description
+        widget: text
+        required: false
+        hint: One sentence under the title and in lists. Essays only.
+      - name: date
+        label: Date
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+      - name: updated
+        label: Updated
+        widget: datetime
+        type: date
+        format: YYYY-MM-DD
+        required: false
+      - name: kind
+        label: Kind
+        widget: select
+        options: [{ label: Essay, value: essay }, { label: Note, value: note }]
+        default: essay
+        hint: An essay is a deep dive with its own arrival screen and contents; a note is a short write-up.
+      - name: draft
+        label: Draft
+        widget: boolean
+        default: true
+        hint: Drafts show in npm run dev and Netlify deploy previews, never on the live site or in RSS.
+      - name: body
+        label: Body
+        widget: markdown
+        hint: 'Name a code block''s file with ```ts title="orders.ts". A ```mermaid block becomes a diagram.'
+
+  - name: posts_mdx
+    label: Posts (MDX)
+    label_singular: MDX post
+    description: Posts that use components such as Sidenote, Figure, Pull or Sequence. The body is edited as source so the components stay intact.
+    folder: src/content/writing
+    extension: mdx
+    format: frontmatter
+    create: true
+    slug: '{{slug}}'
+    preview_path: 'writing/{{slug}}/'
+    summary: "{{title}} · {{kind}} · {{date | date('YYYY.MM.DD')}}{{draft | ternary(' · draft', '')}}"
+    sortable_fields:
+      fields: [date, title]
+      default:
+        field: date
+        direction: descending
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: description, label: Description, widget: text, required: false }
+      - { name: date, label: Date, widget: datetime, type: date, format: YYYY-MM-DD }
+      - {
+          name: updated,
+          label: Updated,
+          widget: datetime,
+          type: date,
+          format: YYYY-MM-DD,
+          required: false,
+        }
+      - name: kind
+        label: Kind
+        widget: select
+        options: [{ label: Essay, value: essay }, { label: Note, value: note }]
+        default: essay
+      - { name: draft, label: Draft, widget: boolean, default: true }
+      - name: body
+        label: Body (MDX source)
+        widget: markdown
+        modes: [raw]
+
+  # One file per subject, so each fact is edited in one place. Mirrors src/lib/data.ts.
+  - name: site
+    label: Site
+    label_singular: Site
+    description: Your profile, the About and Work sections, page text and site settings.
+    files:
+      # ------------------------------------------------------------ profile.json
+      - name: profile
+        label: Profile
+        file: src/data/profile.json
+        format: json
+        fields:
+          - { name: name, label: Name, widget: string }
+          - name: tagline
+            label: Tagline
+            widget: text
+            hint: Under your name on the home page, and at the top of the About page.
+          - name: description
+            label: Description
+            widget: text
+            required: false
+            hint: For search engines and link previews. Leave blank to use the tagline.
+          - name: links
+            label: Links
+            label_singular: Link
+            widget: list
+            summary: '{{label}}'
+            hint: On the Contact page and at the foot of the home and About pages, in this order.
+            fields:
+              - { name: label, label: Label, widget: string, hint: 'e.g. GitHub' }
+              - { name: url, label: URL, widget: string }
+
+      # ------------------------------------------------------------ about.json
+      - name: about
+        label: About
+        file: src/data/about.json
+        format: json
+        fields:
+          - name: sections
+            label: Sections
+            label_singular: Section
+            widget: list
+            min: 1
+            summary: '{{label}}'
+            hint: Each section of the About page, top to bottom. The first one also appears on the home page. The tagline above them is under Profile.
+            fields:
+              - {
+                  name: label,
+                  label: Label,
+                  widget: string,
+                  hint: 'The small capitals on the left, e.g. Days.',
+                }
+              - name: statement
+                label: Statement
+                widget: text
+                hint: The first sentence, in full ink.
+              - name: quiet
+                label: Continued
+                widget: text
+                required: false
+                hint: The rest, in the muted tone.
+              - name: link
+                label: Link
+                widget: object
+                required: false
+                collapsed: true
+                fields:
+                  - { name: label, label: Text, widget: string }
+                  - {
+                      name: href,
+                      label: URL,
+                      widget: string,
+                      hint: 'A path like /#work or a full URL.',
+                    }
+
+      # ------------------------------------------------------------ work.json
+      - name: work
+        label: Work
+        file: src/data/work.json
+        format: json
+        fields:
+          - name: projects
+            label: Projects
+            label_singular: Project
+            widget: list
+            summary: '{{title}} · {{kind}}'
+            hint: The Work section on the home page, top to bottom.
+            fields:
+              - { name: title, label: Title, widget: string }
+              - {
+                  name: kind,
+                  label: Kind,
+                  widget: string,
+                  hint: 'The small label on the left, e.g. Website, Hackathon, USC.',
+                }
+              - { name: summary, label: Summary, widget: text, required: false }
+              - { name: href, label: URL, widget: string }
+              - { name: action, label: Link text, widget: string, hint: 'e.g. Visit, Demo.' }
+
+      # ------------------------------------------------------------ pages.json
+      - name: pages
+        label: Page text
+        file: src/data/pages.json
+        format: json
+        fields:
+          - name: writing
+            label: Writing page
+            widget: object
+            fields:
+              - { name: intro, label: Intro, widget: text, hint: Under the Writing heading. }
+              - name: description
+                label: Description
+                widget: text
+                hint: For search engines, link previews and the RSS feed.
+          - name: contact
+            label: Contact
+            widget: object
+            fields:
+              - name: heading
+                label: Heading
+                widget: string
+                hint: The Contact page heading, also the closing line at the foot of the home and About pages.
+              - {
+                  name: intro,
+                  label: Intro,
+                  widget: text,
+                  hint: Under the heading on the Contact page.,
+                }
+              - {
+                  name: sent,
+                  label: Message sent,
+                  widget: text,
+                  hint: Shown after the form is sent.,
+                }
+              - { name: failed, label: Message failed, widget: text, hint: Shown if sending fails. }
+
+      # ------------------------------------------------------------ settings.json
+      - name: settings
+        label: Settings
+        file: src/data/settings.json
+        format: json
+        fields:
+          - { name: url, label: Site URL, widget: string }
+          - name: theme
+            label: Light
+            widget: object
+            hint: The wall turns to the night scheme at nightFrom and back at dayFrom, in the visitor's local time.
+            fields:
+              - { name: day, label: Day scheme, widget: select, options: [espresso, concrete] }
+              - { name: night, label: Night scheme, widget: select, options: [concrete, espresso] }
+              - name: nightFrom
+                label: Night from (HH:MM)
+                widget: string
+                pattern: ['^([01]\d|2[0-3]):[0-5]\d$', 'Use 24-hour HH:MM']
+              - name: dayFrom
+                label: Day from (HH:MM)
+                widget: string
+                pattern: ['^([01]\d|2[0-3]):[0-5]\d$', 'Use 24-hour HH:MM']
+          - name: contact
+            label: Contact form
+            widget: object
+            fields:
+              - { name: formspreeId, label: Formspree form ID, widget: string }
+          - name: newsletter
+            label: Newsletter
+            widget: object
+            collapsed: true
+            fields:
+              - { name: enabled, label: Enabled, widget: boolean }
+              - {
+                  name: action,
+                  label: Form action URL (Buttondown),
+                  widget: string,
+                  required: false,
+                }
+              - { name: blurb, label: Blurb, widget: string }
+          - name: comments
+            label: Comments (Giscus)
+            widget: object
+            collapsed: true
+            fields:
+              - { name: enabled, label: Enabled, widget: boolean }
+              - { name: repo, label: Repository, widget: string, required: false }
+              - { name: repoId, label: Repository ID, widget: string, required: false }
+              - { name: category, label: Category, widget: string, required: false }
+              - { name: categoryId, label: Category ID, widget: string, required: false }
+          - name: analytics
+            label: Analytics
+            widget: object
+            collapsed: true
+            fields:
+              - { name: gtagId, label: Google Analytics ID, widget: string, required: false }
+          - name: writing
+            label: Writing
+            widget: object
+            fields:
+              - name: showFrom
+                label: Show Writing from (posts)
+                widget: number
+                value_type: int
+                min: 1
+                max: 50
+                hint: The Writing section on the home page and the Writing link in the nav appear once this many posts are published. Each post and /writing/ work from the first post.
+              - name: rss
+                label: RSS feed
+                widget: boolean
+                default: false
+                hint: Publish /rss.xml and show RSS links. Readers get new posts whenever they appear, with no schedule implied.
+          - name: hero
+            label: Hero animation (advanced)
+            widget: object
+            collapsed: true
+            hint: Tuning for the shortest-path animation on the home page. Times are in milliseconds. See DESIGN.md › The hero.
+            fields:
+              - name: graph
+                label: Graph
+                widget: object
+                fields:
+                  - {
+                      name: spacing,
+                      label: Node spacing (px),
+                      widget: number,
+                      value_type: int,
+                      min: 16,
+                      max: 120,
+                    }
+                  - {
+                      name: spacingNarrow,
+                      label: Node spacing on phones (px),
+                      widget: number,
+                      value_type: int,
+                      min: 12,
+                      max: 120,
+                    }
+                  - {
+                      name: maxNodes,
+                      label: Max nodes,
+                      widget: number,
+                      value_type: int,
+                      min: 10,
+                      max: 400,
+                    }
+                  - {
+                      name: neighbors,
+                      label: Links per node,
+                      widget: number,
+                      value_type: int,
+                      min: 1,
+                      max: 8,
+                    }
+                  - {
+                      name: reach,
+                      label: Link reach (× spacing),
+                      widget: number,
+                      value_type: float,
+                      min: 1,
+                      max: 6,
+                      step: 0.1,
+                    }
+              - name: timing
+                label: Timing (ms)
+                widget: object
+                fields:
+                  - {
+                      name: stepBudget,
+                      label: Search duration,
+                      widget: number,
+                      value_type: int,
+                      min: 200,
+                      max: 30000,
+                    }
+                  - {
+                      name: stepMin,
+                      label: Fastest step,
+                      widget: number,
+                      value_type: int,
+                      min: 4,
+                      max: 1000,
+                    }
+                  - {
+                      name: stepMax,
+                      label: Slowest step,
+                      widget: number,
+                      value_type: int,
+                      min: 4,
+                      max: 1000,
+                    }
+                  - {
+                      name: trace,
+                      label: Trace,
+                      widget: number,
+                      value_type: int,
+                      min: 0,
+                      max: 10000,
+                    }
+                  - { name: hold, label: Hold, widget: number, value_type: int, min: 0, max: 60000 }
+                  - { name: fade, label: Fade, widget: number, value_type: int, min: 0, max: 10000 }
+                  - {
+                      name: settleFlash,
+                      label: Settle flash,
+                      widget: number,
+                      value_type: int,
+                      min: 0,
+                      max: 5000,
+                    }
+                  - {
+                      name: treeIn,
+                      label: Tree in,
+                      widget: number,
+                      value_type: int,
+                      min: 0,
+                      max: 5000,
+                    }
+                  - {
+                      name: edgeIn,
+                      label: Edge in,
+                      widget: number,
+                      value_type: int,
+                      min: 0,
+                      max: 5000,
+                    }
+                  - { name: dim, label: Dim, widget: number, value_type: int, min: 0, max: 5000 }
+                  - {
+                      name: pathIn,
+                      label: Path in,
+                      widget: number,
+                      value_type: int,
+                      min: 0,
+                      max: 5000,
+                    }
+                  - {
+                      name: pulse,
+                      label: Pulse,
+                      widget: number,
+                      value_type: int,
+                      min: 0,
+                      max: 10000,
+                    }
+              - name: lines
+                label: Lines
+                widget: object
+                fields:
+                  - {
+                      name: edgeDay,
+                      label: Edge opacity (day),
+                      widget: number,
+                      value_type: float,
+                      min: 0,
+                      max: 1,
+                      step: 0.005,
+                    }
+                  - {
+                      name: edgeNight,
+                      label: Edge opacity (night),
+                      widget: number,
+                      value_type: float,
+                      min: 0,
+                      max: 1,
+                      step: 0.005,
+                    }
+                  - {
+                      name: treeGlowDay,
+                      label: Tree glow (day),
+                      widget: number,
+                      value_type: float,
+                      min: 0,
+                      max: 1,
+                      step: 0.01,
+                    }
+                  - {
+                      name: treeGlowNight,
+                      label: Tree glow (night),
+                      widget: number,
+                      value_type: float,
+                      min: 0,
+                      max: 1,
+                      step: 0.01,
+                    }
+                  - {
+                      name: treeLineDay,
+                      label: Tree line (day),
+                      widget: number,
+                      value_type: float,
+                      min: 0,
+                      max: 1,
+                      step: 0.01,
+                    }
+                  - {
+                      name: treeLineNight,
+                      label: Tree line (night),
+                      widget: number,
+                      value_type: float,
+                      min: 0,
+                      max: 1,
+                      step: 0.01,
+                    }
+                  - {
+                      name: treeGlowWidth,
+                      label: Tree glow width,
+                      widget: number,
+                      value_type: float,
+                      min: 0,
+                      max: 20,
+                      step: 0.1,
+                    }
+                  - {
+                      name: treeLineWidth,
+                      label: Tree line width,
+                      widget: number,
+                      value_type: float,
+                      min: 0,
+                      max: 10,
+                      step: 0.1,
+                    }
+                  - {
+                      name: pathGlowWidth,
+                      label: Path glow width,
+                      widget: number,
+                      value_type: float,
+                      min: 0,
+                      max: 30,
+                      step: 0.1,
+                    }
+                  - {
+                      name: pathLineWidth,
+                      label: Path line width,
+                      widget: number,
+                      value_type: float,
+                      min: 0,
+                      max: 10,
+                      step: 0.1,
+                    }
+                  - {
+                      name: treeDimTo,
+                      label: Tree dims to,
+                      widget: number,
+                      value_type: float,
+                      min: 0,
+                      max: 1,
+                      step: 0.01,
+                    }
+              - name: endpoints
+                label: Endpoints A and B
+                widget: object
+                fields:
+                  - {
+                      name: radius,
+                      label: Radius,
+                      widget: number,
+                      value_type: float,
+                      min: 1,
+                      max: 30,
+                      step: 0.1,
+                    }
+                  - {
+                      name: pulseGrow,
+                      label: Pulse grow,
+                      widget: number,
+                      value_type: float,
+                      min: 0,
+                      max: 30,
+                      step: 0.1,
+                    }
+                  - {
+                      name: ringTravel,
+                      label: Ring travel,
+                      widget: number,
+                      value_type: float,
+                      min: 0,
+                      max: 100,
+                      step: 0.5,
+                    }
+                  - {
+                      name: bloom,
+                      label: Bloom,
+                      widget: number,
+                      value_type: float,
+                      min: 0,
+                      max: 60,
+                      step: 0.5,
+                    }

@@ -1,0 +1,27 @@
+---
+/** A figure between hairlines, with a caption. `wide` lets it reach into columns 11–12. */
+interface Props {
+  caption?: string
+  wide?: boolean
+}
+const { caption, wide = false } = Astro.props
+---
+
+<figure class:list={['figure', { wide }]}>
+  <div class="frame"><slot /></div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .frame {
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  figcaption {
+    font-size: 0.86rem;
+    line-height: 1.6;
+    color: var(--muted);
+    margin-top: 0.8rem;
+    max-width: 60ch;
+  }
+</style>

@@ -1,0 +1,21 @@
+---
+import Colophon from './Colophon.astro'
+import { elsewhere, pages } from '../lib/data'
+---
+
+<footer class="wall closing">
+  <h2 class="reveal">{pages.contact.heading}</h2>
+  <ul class="links reveal">
+    <li><a href="/contact/">Contact form</a></li>
+    {
+      elsewhere.map(l => (
+        <li>
+          <a href={l.url} {...(l.external && { target: '_blank', rel: 'noopener' })}>
+            {l.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <Colophon />
+</footer>

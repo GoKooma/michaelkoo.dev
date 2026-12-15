@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro'
+import Room from '../components/Room.astro'
+import Closing from '../components/Closing.astro'
+import { about, profile, slugify } from '../lib/data'
+---
+
+<Base title="About" description={`About ${profile.name}.`} current="about">
+  <section class="wall intro">
+    <h1>About</h1>
+    <p>{profile.tagline}</p>
+  </section>
+
+  {
+    about.sections.map(room => (
+      <Room label={room.label} id={slugify(room.label)}>
+        <p class="statement">
+          {room.statement} {room.quiet && <span>{room.quiet}</span>}
+        </p>
+        {room.link && (
+          <a class="more" href={room.link.href}>
+            {room.link.label}
+          </a>
+        )}
+      </Room>
+    ))
+  }
+
+  <Closing slot="closing" />
+</Base>

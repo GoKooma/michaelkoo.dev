@@ -1,0 +1,40 @@
+---
+/** Essays, notes or projects between hairlines. See DESIGN.md › EntryList. */
+export interface Entry {
+  href: string
+  title: string
+  lead: string
+  leadDate?: string
+  summary?: string
+  aside?: string
+  note?: boolean
+  external?: boolean
+}
+interface Props {
+  items: Entry[]
+}
+const { items } = Astro.props
+---
+
+<ul class="entries">
+  {
+    items.map(item => (
+      <li class:list={{ 'is-note': item.note }}>
+        <a href={item.href} {...(item.external ? { target: '_blank', rel: 'noopener' } : {})}>
+          {item.leadDate ? (
+            <time class="lead" datetime={item.leadDate}>
+              {item.lead}
+            </time>
+          ) : (
+            <span class="lead">{item.lead}</span>
+          )}
+          <div>
+            <h3>{item.title}</h3>
+            {item.summary && <p>{item.summary}</p>}
+          </div>
+          {item.aside && <span class="aside">{item.aside}</span>}
+        </a>
+      </li>
+    ))
+  }
+</ul>

@@ -1,0 +1,28 @@
+---
+/**
+ * A numbered side note. In MDX, put <Ref n={1} /> in the sentence and <Sidenote n={1}>…</Sidenote>
+ * right after its paragraph.
+ */
+interface Props {
+  n: number
+}
+const { n } = Astro.props
+---
+
+<aside class="sn" id={`sn-${n}`} aria-label={`Note ${n}`}><b>{n}</b><slot /></aside>
+
+<style>
+  .sn {
+    display: block;
+    font-size: 0.86rem;
+    line-height: 1.6;
+    color: var(--muted);
+    padding-left: 1rem;
+    border-left: 1px solid var(--line);
+  }
+  .sn b {
+    color: var(--accent);
+    font-weight: 500;
+    margin-right: 0.4em;
+  }
+</style>

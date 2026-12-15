@@ -1,0 +1,21 @@
+---
+/** The superscript number that points to a <Sidenote>. */
+interface Props {
+  n: number
+}
+const { n } = Astro.props
+---
+
+<a class="ref" href={`#sn-${n}`} aria-label={`Note ${n}`}>{n}</a>
+
+<style>
+  .ref {
+    font-size: 0.72em;
+    vertical-align: super;
+    line-height: 0;
+    color: var(--accent);
+    font-weight: 500;
+    padding-left: 0.1em;
+    border: 0 !important;
+  }
+</style>

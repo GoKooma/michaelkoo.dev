@@ -1,0 +1,110 @@
+---
+/**
+ * A sequence diagram drawn at real pixel size, so labels stay 13px on every screen.
+ * Each step is { from, to, label, short?, kind? }: short replaces the label on narrow screens; kind is 'ink', 'lost' or 'accent'.
+ * A step can mark one lifeline with a dot: `mark: 'open' | 'filled'` at actor `markAt`.
+ */
+export type Step = {
+  from: number
+  to: number
+  label: string
+  short?: string
+  kind?: 'ink' | 'lost' | 'accent'
+  mark?: 'open' | 'filled'
+  markAt?: number
+}
+interface Props {
+  actors: string[]
+  shortActors?: string[]
+  steps: Step[]
+  label: string
+}
+const { actors, shortActors, steps, label } = Astro.props
+const height = 46 + steps.length * 42 + 26
+---
+
+<div
+  class="seq"
+  role="img"
+  aria-label={label}
+  style={`height:${height}px`}
+  data-seq={JSON.stringify({ actors, shortActors: shortActors ?? actors, steps })}
+>
+</div>
+
+<script>
+  type Step = {
+    from: number
+    to: number
+    label: string
+    short?: string
+    kind?: string
+    mark?: string
+    markAt?: number
+  }
+  type Spec = { actors: string[]; shortActors: string[]; steps: Step[] }
+  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+  function draw(el: HTMLElement) {
+    const spec = JSON.parse(el.dataset.seq ?? '{}') as Spec
+    const W = el.clientWidth,
+      H = el.clientHeight
+    if (!W) return
+    const narrow = W < 520
+    const n = spec.actors.length
+    const edge = narrow ? 0.12 : 0.1
+    const xs = spec.actors.map((_, i) => W * (edge + ((1 - 2 * edge) * i) / Math.max(1, n - 1)))
+    const names = narrow ? spec.shortActors : spec.actors
+    const top = 46,
+      step = (H - top - 26) / spec.steps.length
+    let s = ''
+    names.forEach((name, i) => {
+      s += `<line x1="${xs[i]}" y1="${top - 10}" x2="${xs[i]}" y2="${H - 14}" stroke="var(--line)" stroke-width="1"/>`
+      s += `<text x="${xs[i]}" y="24" text-anchor="middle" font-size="13" font-weight="500" fill="var(--ink)">${esc(name)}</text>`
+    })
+    spec.steps.forEach((st, k) => {
+      const kind = st.kind ?? 'ink'
+      const y = top + step * (k + 0.72),
+        x1 = xs[st.from],
+        x2 = xs[st.to],
+        dir = Math.sign(x2 - x1)
+      const col =
+        kind === 'accent' ? 'var(--accent)' : kind === 'lost' ? 'var(--faint)' : 'var(--ink)'
+      const end = kind === 'lost' ? x1 + (x2 - x1) * 0.55 : x2 - dir * 4
+      const w = kind === 'accent' ? 1.8 : 1
+      s += `<line x1="${x1}" y1="${y}" x2="${end}" y2="${y}" stroke="${col}" stroke-width="${w}"${kind === 'lost' ? ' stroke-dasharray="4 4"' : ''} opacity="${kind === 'ink' ? 0.7 : 1}"/>`
+      if (kind === 'lost')
+        s += `<path d="M${end - 5} ${y - 5}l10 10M${end + 5} ${y - 5}l-10 10" stroke="var(--faint)" stroke-width="1.4"/>`
+      else
+        s += `<path d="M${end - dir * 7} ${y - 4}L${end} ${y}L${end - dir * 7} ${y + 4}" fill="none" stroke="${col}" stroke-width="${w}"/>`
+      const text = narrow && st.short ? st.short : st.label
+      const tc =
+        kind === 'accent' ? 'var(--accent)' : kind === 'lost' ? 'var(--faint)' : 'var(--muted)'
+      s += `<text x="${(x1 + x2) / 2}" y="${y - 8}" text-anchor="middle" font-size="13" fill="${tc}">${esc(text)}</text>`
+      if (st.mark)
+        s += `<circle cx="${xs[st.markAt ?? st.from]}" cy="${y}" r="3.5" ${st.mark === 'filled' ? 'fill="var(--accent)"' : 'fill="none" stroke="var(--ink)" stroke-width="1"'}/>`
+    })
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${s}</svg>`
+  }
+
+  const diagrams = document.querySelectorAll<HTMLElement>('.seq')
+  const sizes = new ResizeObserver(entries => entries.forEach(e => draw(e.target as HTMLElement)))
+  diagrams.forEach(d => sizes.observe(d))
+</script>
+
+<style>
+  .seq {
+    position: relative;
+  }
+  .seq :global(svg) {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+  .seq :global(text) {
+    font-family: var(--f-sans);
+    paint-order: stroke;
+    stroke: var(--ground);
+    stroke-width: 4px;
+  }
+</style>
