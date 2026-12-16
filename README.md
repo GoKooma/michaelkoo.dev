@@ -83,6 +83,15 @@ GitHub sign-in through Netlify, once:
 - **Hero lines and timing:** every number under `hero` in the same file. Timings are in milliseconds, alphas between 0 and 1.
 - **Colours:** edit `design/tokens.json` and the matching table in DESIGN.md together.
 
+## Analytics
+
+Google Analytics 4, ID in `src/data/settings.json` (`analytics.gtagId`).
+
+- **Only the live site reports.** Deploy previews, `*.netlify.app` and localhost send nothing.
+- **Your own visits:** open `https://michaelkoo.dev/?me=1` once in each browser you use, phone included. That browser then sends `traffic_type=internal`, which GA4's built-in "Internal Traffic" data filter matches. `/?me=0` removes the mark. Clearing site data or a private window drops it.
+- **Bots:** GA4 drops known bots and spiders on its own, and most crawlers don't run the script at all. Use engaged sessions (10 seconds or more, 2+ pages, or a key event) as the measure of real readers.
+- **Events:** `contact_sent` when the contact form goes through and `hero_move` the first time a visitor clicks the hero (`src/lib/track.ts`). GA4's enhanced measurement adds outbound clicks and 90% scroll on its own.
+
 ## Deploying
 
 `netlify.toml` builds with `npm run build` and publishes `dist/`. The site is fully static.

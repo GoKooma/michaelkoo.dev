@@ -7,6 +7,7 @@
  * src/data/settings.json (hero), so the lines can be tuned without touching this file.
  */
 import type { HeroSettings } from '../lib/data'
+import { track } from '../lib/track'
 
 type RGB = [number, number, number]
 type Edge = { a: number; b: number; key: string }
@@ -400,7 +401,12 @@ export function startHero(box: HTMLElement, cv: HTMLCanvasElement) {
     }
   }
 
+  let moved = false
   box.addEventListener('click', ev => {
+    if (!moved) {
+      moved = true
+      track('hero_move')
+    }
     const r = cv.getBoundingClientRect(),
       x = ev.clientX - r.left,
       y = ev.clientY - r.top

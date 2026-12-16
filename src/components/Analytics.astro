@@ -1,17 +1,59 @@
 ---
-/** Google Analytics (gtag). Base renders this only in production builds. */
+/**
+ * Google Analytics (gtag). Base renders this only in production builds, and the script below
+ * only reports from the live domain, so deploy previews, localhost and *.netlify.app send nothing.
+ *
+ * Marking your own visits: open https://michaelkoo.dev/?me=1 once in each browser you use (phone
+ * included). That browser then sends traffic_type=internal, which GA4's "Internal Traffic" data
+ * filter recognizes. /?me=0 removes the mark. The flag lives in localStorage, so clearing site data
+ * or a private window drops it.
+ */
+import { settings } from '../lib/data'
+
 interface Props {
   id: string
 }
 const { id } = Astro.props
+const host = new URL(settings.url).hostname
 ---
 
-<script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${id}`}></script>
-<script is:inline define:vars={{ id }}>
-  window.dataLayer = window.dataLayer || []
-  function gtag() {
-    dataLayer.push(arguments)
-  }
-  gtag('js', new Date())
-  gtag('config', id)
+<script is:inline define:vars={{ id, host }}>
+  ;(() => {
+    const here = location.hostname.replace(/^www\./, '')
+    if (here !== host) return
+
+    const KEY = 'mk-me'
+    const params = new URLSearchParams(location.search)
+    const mark = params.get('me')
+    if (mark !== null) {
+      try {
+        if (mark === '0') localStorage.removeItem(KEY)
+        else localStorage.setItem(KEY, '1')
+      } catch {}
+      params.delete('me')
+      const query = params.toString()
+      history.replaceState(null, '', location.pathname + (query ? `?${query}` : '') + location.hash)
+      alert(
+        mark === '0'
+          ? 'This browser is no longer marked as you in analytics.'
+          : 'This browser is now marked as you in analytics.',
+      )
+    }
+    let me = false
+    try {
+      me = localStorage.getItem(KEY) === '1'
+    } catch {}
+
+    window.dataLayer = window.dataLayer || []
+    window.gtag = function () {
+      dataLayer.push(arguments)
+    }
+    gtag('js', new Date())
+    gtag('config', id, me ? { traffic_type: 'internal' } : {})
+
+    const s = document.createElement('script')
+    s.async = true
+    s.src = `https://www.googletagmanager.com/gtag/js?id=${id}`
+    document.head.append(s)
+  })()
 </script>
